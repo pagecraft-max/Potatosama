@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
@@ -13,6 +14,24 @@ void showSearchModal(BuildContext context, String heroTag) {
       reverseTransitionDuration: const Duration(milliseconds: 200),
       pageBuilder: (_, animation, _) {
         final theme = Theme.of(context);
+        final isDark = theme.brightness == Brightness.dark;
+
+        final primary = isDark
+            ? const Color(0xFFE5A6B9)
+            : const Color(0xFF9D526D);
+
+        final background = isDark
+            ? const Color(0xFF281D25)
+            : const Color(0xFFFFF8F3);
+
+        final textColor = isDark
+            ? const Color(0xFFF8EAF0)
+            : const Color(0xFF49323D);
+
+        final mutedColor = isDark
+            ? const Color(0xFFC7AEB9)
+            : const Color(0xFF8B737D);
+
         return FadeTransition(
           opacity: animation,
           child: Stack(
@@ -32,27 +51,30 @@ void showSearchModal(BuildContext context, String heroTag) {
                       constraints: const BoxConstraints(maxWidth: 400),
                       child: SearchBar(
                         padding: const WidgetStatePropertyAll(
-                          EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 5,
+                          ),
                         ),
                         leading: Icon(
                           Iconsax.search_normal,
-                          color: theme.colorScheme.onSurface,
+                          color: primary,
                         ),
                         trailing: [
                           IconButton(
                             icon: Icon(
                               Icons.close,
-                              color: theme.colorScheme.onSurface,
+                              color: mutedColor,
                             ),
                             onPressed: () => Navigator.of(context).pop(),
                           ),
                         ],
                         shape: WidgetStatePropertyAll(
                           RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(50),
+                            borderRadius: BorderRadius.circular(24),
                             side: BorderSide(
-                              color: theme.colorScheme.primaryContainer,
-                              width: 2,
+                              color: primary.withValues(alpha: 0.35),
+                              width: 1.5,
                             ),
                           ),
                         ),
@@ -61,16 +83,16 @@ void showSearchModal(BuildContext context, String heroTag) {
                         ),
                         hintStyle: WidgetStatePropertyAll(
                           TextStyle(
-                            color: theme.colorScheme.onSurface.withValues(
-                              alpha: 0.7,
-                            ),
+                            color: mutedColor,
                           ),
                         ),
                         textStyle: WidgetStatePropertyAll(
-                          TextStyle(color: theme.colorScheme.onSurface),
+                          TextStyle(
+                            color: textColor,
+                          ),
                         ),
                         backgroundColor: WidgetStatePropertyAll(
-                          theme.colorScheme.surfaceContainer,
+                          background,
                         ),
                         elevation: const WidgetStatePropertyAll(0),
                         autoFocus: true,
