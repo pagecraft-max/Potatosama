@@ -1,3 +1,4 @@
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
@@ -32,7 +33,7 @@ class _DefaultSpotlightState extends State<DefaultSpotlight> {
     final isSmallScreen = size.width < 600;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final borderRadius = BorderRadius.circular(28.0);
+    final borderRadius = BorderRadius.circular(20.0);
 
     final imageUrl = widget.anime!.highResSpotlightImage;
 
@@ -137,9 +138,17 @@ class _DefaultSpotlightState extends State<DefaultSpotlight> {
                             style: theme.textTheme.displaySmall?.copyWith(
                               fontWeight: FontWeight.w900,
                               color: Colors.white,
-                              fontSize: isSmallScreen ? 24 : 36,
+                              fontSize: isSmallScreen ? 27 : 38,
                               height: 1.1,
                               letterSpacing: -0.5,
+                              shadows: [
+                                Shadow(
+                                  color: const Color(0xFF8E465F)
+                                      .withValues(alpha: 0.25),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -196,15 +205,14 @@ class _DefaultSpotlightState extends State<DefaultSpotlight> {
 
   Widget _buildScoreBadge(BuildContext context, dynamic score) {
     if (score == null) return const SizedBox.shrink();
-    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: colorScheme.primaryContainer.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(16),
+        color: const Color(0xFF6D354B).withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: colorScheme.onPrimaryContainer.withValues(alpha: 0.1),
+          color: Colors.white.withValues(alpha: 0.15),
         ),
         boxShadow: [
           BoxShadow(
@@ -217,14 +225,14 @@ class _DefaultSpotlightState extends State<DefaultSpotlight> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Iconsax.star1, size: 18, color: colorScheme.onPrimaryContainer),
+          const Icon(Iconsax.star1, size: 18, color: Colors.white),
           const SizedBox(width: 6),
           LocalizedText(
             ((score ?? 0) / 10).toStringAsFixed(1),
-            style: TextStyle(
-              fontSize: 14,
+            style: const TextStyle(
+              fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: colorScheme.onPrimaryContainer,
+              color: Colors.white,
               height: 1.0,
             ),
           ),
@@ -245,10 +253,10 @@ class _SpotlightChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
+        color: const Color(0xFF8E465F).withValues(alpha: 0.28),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.2),
+          color: Colors.white.withValues(alpha: 0.25),
           width: 1,
         ),
       ),
@@ -261,7 +269,7 @@ class _SpotlightChip extends StatelessWidget {
             label,
             style: const TextStyle(
               fontSize: 13,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: Colors.white,
               letterSpacing: 0.2,
             ),
