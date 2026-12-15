@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -37,9 +38,6 @@ void _setContinueLaunchState(String key, bool isLoading) {
 int _credibleEpisodeDurationSeconds(int savedDuration, String? animeFormat) {
   if (savedDuration <= 0) return 0;
   final format = animeFormat?.toUpperCase();
-  // Old native-player failures could persist a raw transport timestamp as the
-  // episode duration. A regular TV episode cannot have 50+ minutes remaining;
-  // use the standard 24-minute runtime until ExoPlayer writes the real value.
   if ((format == null || format == 'TV' || format == 'TV_SHORT') &&
       savedDuration > const Duration(minutes: 45).inSeconds) {
     return const Duration(minutes: 24).inSeconds;
@@ -51,7 +49,6 @@ final _continueEpisodeMetadataProvider = FutureProvider.family<
   EpisodeDataModel?,
   ({String animeId, String title, int episode, bool isAdult})
 >((ref, request) async {
-  // 1. Check if the active episode list already has it
   final activeList = ref.read(episodeListProvider);
   if (activeList.mediaId == request.animeId ||
       activeList.animeId == request.animeId ||
@@ -72,7 +69,6 @@ final _continueEpisodeMetadataProvider = FutureProvider.family<
     }
   }
 
-  // 2. Fast Ani.zip mappings lookup (High quality episode screenshots & titles)
   final anilistId = int.tryParse(request.animeId);
   if (anilistId != null) {
     try {
@@ -106,7 +102,6 @@ final _continueEpisodeMetadataProvider = FutureProvider.family<
     } catch (_) {}
   }
 
-  // 3. Fast TVMaze lookup (HD 16:9 thumbnails and canonical titles)
   try {
     final cleanTitle =
         request.title
@@ -186,7 +181,6 @@ final _continueEpisodeMetadataProvider = FutureProvider.family<
     }
   } catch (_) {}
 
-  // 4. JustAnime TMDB Direct lookup
   try {
     final registry = ref.read(animeSourceRegistryProvider);
     final justAnime = registry.get('justanime') ?? JustAnimeProvider();
@@ -202,7 +196,6 @@ final _continueEpisodeMetadataProvider = FutureProvider.family<
     }
   } catch (_) {}
 
-  // 5. Selected Provider Fallback
   try {
     final match = await ref
         .read(animeMatchServiceProvider)
@@ -262,6 +255,14 @@ class ContinueSection extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final accentColor = isDark
+        ? const Color(0xFFD49AAD)
+        : const Color(0xFF8E465F);
+    final accentBackground = isDark
+        ? const Color(0xFF6D354B)
+        : const Color(0xFF8E465F);
 
     final screenWidth = MediaQuery.sizeOf(context).width;
     final itemWidth = (screenWidth * 0.6).clamp(180.0, 280.0);
@@ -278,13 +279,21 @@ class ContinueSection extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: LocalizedText(
                 "Continue Watching",
-                style: theme.textTheme.titleLarge,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 21,
+                  letterSpacing: -0.35,
+                ),
               ),
             ),
             IconButton(
               tooltip: 'View all continue watching',
               onPressed: () => context.push('/settings/watch-history'),
-              icon: const Icon(Iconsax.arrow_right_3, size: 20),
+              icon: Icon(
+                Iconsax.arrow_right_3,
+                size: 20,
+                color: accentColor,
+              ),
               visualDensity: VisualDensity.compact,
             ),
           ],
@@ -298,11 +307,6 @@ class ContinueSection extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(width: 16),
             itemBuilder: (context, index) {
               final entry = validEntries[index];
-              // A tracker can advance [currentEpisode] before the local
-              // playback write for the preceding episode settles. Prefer the
-              // most recently watched, genuinely unfinished episode so an
-              // 18/23 minute episode keeps appearing as resumable instead of
-              // incorrectly jumping the card to the next episode.
               final unfinished =
                   entry.episodesProgress.values.where((item) {
                       final progress = item.progressInSeconds ?? 0;
@@ -318,8 +322,6 @@ class ContinueSection extends ConsumerWidget {
                   unfinished.firstOrNull ??
                   entry.episodesProgress[entry.currentEpisode];
 
-              // Advance only after the actual end. A partially watched
-              // episode must remain selected after refresh or tracker sync.
               final isCurrentCompleted =
                   currentEp != null &&
                   isEpisodeProgressEffectivelyComplete(currentEp);
@@ -633,16 +635,13 @@ class ContinueSection extends ConsumerWidget {
                                                     8,
                                                   ),
                                                   decoration: BoxDecoration(
-                                                    color: colorScheme
-                                                        .primaryContainer
-                                                        .withValues(alpha: 0.5),
+                                                    color: accentBackground
+                                                        .withValues(alpha: 0.78),
                                                     shape: BoxShape.circle,
                                                   ),
-                                                  child: Icon(
+                                                  child: const Icon(
                                                     Iconsax.play5,
-                                                    color:
-                                                        colorScheme
-                                                            .onPrimaryContainer,
+                                                    color: Colors.white,
                                                     size: 20,
                                                   ),
                                                 ),
@@ -653,24 +652,24 @@ class ContinueSection extends ConsumerWidget {
                                       right: 8,
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
-                                          horizontal: 6,
-                                          vertical: 2,
+                                          horizontal: 7,
+                                          vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: colorScheme.primaryContainer,
-                                          borderRadius: BorderRadius.circular(
-                                            4,
+                                          color: accentBackground.withValues(
+                                            alpha: 0.94,
                                           ),
+                                          borderRadius: BorderRadius.circular(5),
                                         ),
                                         child: LocalizedText(
                                           isMovie
                                               ? 'MOVIE'
                                               : 'EP $nextEpisodeNum',
-                                          style: TextStyle(
-                                            color:
-                                                colorScheme.onPrimaryContainer,
+                                          style: const TextStyle(
+                                            color: Colors.white,
                                             fontSize: 10,
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: 0.3,
                                           ),
                                         ),
                                       ),
@@ -685,7 +684,7 @@ class ContinueSection extends ConsumerWidget {
                                         backgroundColor: Colors.transparent,
                                         valueColor:
                                             AlwaysStoppedAnimation<Color>(
-                                              colorScheme.primary,
+                                              accentColor,
                                             ),
                                       ),
                                     ),
@@ -699,7 +698,8 @@ class ContinueSection extends ConsumerWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -709,7 +709,8 @@ class ContinueSection extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
-                                fontSize: 11,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                             if (timeLabel != null) ...[
@@ -719,8 +720,9 @@ class ContinueSection extends ConsumerWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.labelSmall?.copyWith(
-                                  color: colorScheme.primary,
+                                  color: accentColor,
                                   fontSize: 10,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -893,7 +895,6 @@ class ContinueSection extends ConsumerWidget {
                     ),
                   ),
                   const Divider(height: 24),
-                  // 1. View Anime Details
                   ListTile(
                     leading: Icon(
                       Iconsax.info_circle,
@@ -941,7 +942,6 @@ class ContinueSection extends ConsumerWidget {
                         );
                       },
                     ),
-                  // 2. Mark as Watched
                   ListTile(
                     leading: const Icon(
                       Icons.check_circle_outline_rounded,
@@ -1002,7 +1002,6 @@ class ContinueSection extends ConsumerWidget {
                       );
                     },
                   ),
-                  // 3. Jump to Time
                   ListTile(
                     leading: Icon(
                       Iconsax.timer_1,
@@ -1096,7 +1095,6 @@ class ContinueSection extends ConsumerWidget {
                       );
                     },
                   ),
-                  // 4. Download this episode
                   ListTile(
                     leading: Icon(
                       Iconsax.document_download,
@@ -1174,7 +1172,6 @@ class ContinueSection extends ConsumerWidget {
                       }
                     },
                   ),
-                  // Remove from Continue Watching
                   ListTile(
                     leading: Icon(
                       Iconsax.close_circle,
