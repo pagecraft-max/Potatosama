@@ -1,0 +1,75 @@
+
+name: Debug Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.35.7"
+          channel: stable
+
+      - name: Install Android SDK components
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.18.1"
+
+      - name: Configure Android paths
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          echo "cmake.dir=$ANDROID_HOME/cmake/3.18.1" >> android/local.properties
+          echo "ndk.dir=$ANDROID_HOME/ndk/27.0.12077973" >> android/local.properties
+
+      - name: Configure app keys
+        run: |
+          cat > keys.json <<'EOF'
+          {
+            "ANILIST_CLIENT_ID": "",
+            "ANILIST_CLIENT_SECRET": "",
+            "MAL_CLIENT_ID": "dafce95c66734efefa19650c84178416",
+            "MAL_CLIENT_SECRET": "",
+            "API_URL": "",
+            "COMMENTUM_API_URL": "",
+            "ONESIGNAL_APP_ID": "",
+            "ADMIN_ANILIST_ID": "8013267",
+            "ANIDASH_ADMIN_API_URL": ""
+          }
+          EOF
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build debug APK
+        run: flutter build apk --debug --no-tree-shake-icons --dart-define-from-file=keys.json
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Potatosama-debug-APK
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
