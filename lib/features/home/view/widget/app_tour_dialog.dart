@@ -1,7 +1,23 @@
+
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/main.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
+
+class _TourColors {
+  static const cream = Color(0xFFFFF8F1);
+  static const softCream = Color(0xFFFFF0E9);
+  static const rose = Color(0xFFD99AA5);
+  static const roseLight = Color(0xFFF3D8D9);
+  static const burgundy = Color(0xFF713E50);
+  static const mutedText = Color(0xFF96747B);
+  static const border = Color(0xFFEBD5D1);
+
+  static const darkBackground = Color(0xFF211820);
+  static const darkSurface = Color(0xFF33232F);
+  static const darkRose = Color(0xFFD9A0AE);
+  static const darkText = Color(0xFFFFE9E5);
+}
 
 class AppTourStep {
   final IconData icon;
@@ -125,26 +141,50 @@ class _AppTourDialogState extends State<AppTourDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final totalSteps = _steps.length;
     final isLastStep = _currentStep == totalSteps - 1;
+
+    final background = isDark
+        ? _TourColors.darkBackground
+        : _TourColors.cream;
+
+    final surface = isDark
+        ? _TourColors.darkSurface
+        : _TourColors.softCream;
+
+    final accent = isDark
+        ? _TourColors.darkRose
+        : _TourColors.burgundy;
+
+    final textColor = isDark
+        ? _TourColors.darkText
+        : _TourColors.burgundy;
+
+    final mutedColor = isDark
+        ? _TourColors.darkRose
+        : _TourColors.mutedText;
+
+    final borderColor = isDark
+        ? _TourColors.darkRose.withValues(alpha: 0.25)
+        : _TourColors.border;
 
     return PopScope(
       canPop: false,
       child: Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 24,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Container(
             decoration: BoxDecoration(
-              color: colorScheme.surface,
+              color: background,
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(
-                color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-                width: 1,
-              ),
+              border: Border.all(color: borderColor),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.25),
@@ -158,28 +198,35 @@ class _AppTourDialogState extends State<AppTourDialog> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Top progress indicator header
+                  // Nostalgic progress header.
                   Container(
-                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
-                    color: colorScheme.surfaceContainerHighest.withValues(
-                      alpha: 0.3,
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 14),
+                    decoration: BoxDecoration(
+                      color: surface,
+                      border: Border(
+                        bottom: BorderSide(color: borderColor),
+                      ),
                     ),
                     child: Row(
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
+                            horizontal: 11,
+                            vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: colorScheme.primaryContainer,
+                            color: accent.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: accent.withValues(alpha: 0.25),
+                            ),
                           ),
                           child: LocalizedText(
                             'Step ${_currentStep + 1} of $totalSteps',
-                            style: theme.textTheme.labelMedium?.copyWith(
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: colorScheme.onPrimaryContainer,
+                              fontSize: 12,
+                              color: accent,
                             ),
                           ),
                         ),
@@ -188,22 +235,21 @@ class _AppTourDialogState extends State<AppTourDialog> {
                           children: List.generate(totalSteps, (index) {
                             final isCurrent = index == _currentStep;
                             final isPassed = index < _currentStep;
+
                             return AnimatedContainer(
                               duration: const Duration(milliseconds: 250),
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 3,
+                              ),
                               height: 6,
                               width: isCurrent ? 20 : 6,
                               decoration: BoxDecoration(
-                                color:
-                                    isCurrent
-                                        ? colorScheme.primary
-                                        : (isPassed
-                                            ? colorScheme.primary.withValues(
-                                              alpha: 0.5,
-                                            )
-                                            : colorScheme.outlineVariant
-                                                .withValues(alpha: 0.4)),
-                                borderRadius: BorderRadius.circular(3),
+                                color: isCurrent
+                                    ? accent
+                                    : isPassed
+                                        ? accent.withValues(alpha: 0.5)
+                                        : borderColor,
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             );
                           }),
@@ -212,7 +258,7 @@ class _AppTourDialogState extends State<AppTourDialog> {
                     ),
                   ),
 
-                  // Content PageView
+                  // Tour content.
                   Flexible(
                     child: SizedBox(
                       height: 320,
@@ -220,92 +266,118 @@ class _AppTourDialogState extends State<AppTourDialog> {
                         controller: _pageController,
                         physics: const BouncingScrollPhysics(),
                         itemCount: totalSteps,
-                        onPageChanged:
-                            (index) => setState(() => _currentStep = index),
+                        onPageChanged: (index) {
+                          setState(() => _currentStep = index);
+                        },
                         itemBuilder: (context, index) {
                           final step = _steps[index];
+
                           return Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+                            padding: const EdgeInsets.fromLTRB(
+                              24,
+                              20,
+                              24,
+                              16,
+                            ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Container(
-                                  width: 64,
-                                  height: 64,
+                                  width: 68,
+                                  height: 68,
                                   decoration: BoxDecoration(
-                                    color: colorScheme.primary.withValues(
-                                      alpha: 0.12,
-                                    ),
+                                    color: accent.withValues(alpha: 0.10),
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: colorScheme.primary.withValues(
-                                        alpha: 0.35,
-                                      ),
+                                      color: accent.withValues(alpha: 0.35),
                                       width: 2,
                                     ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: accent.withValues(alpha: 0.10),
+                                        blurRadius: 16,
+                                        spreadRadius: 2,
+                                      ),
+                                    ],
                                   ),
                                   child: Icon(
                                     step.icon,
                                     size: 32,
-                                    color: colorScheme.primary,
+                                    color: accent,
                                   ),
                                 ),
                                 const SizedBox(height: 16),
+
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 3,
+                                    horizontal: 12,
+                                    vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: colorScheme.secondaryContainer
-                                        .withValues(alpha: 0.7),
+                                    color: _TourColors.roseLight.withValues(
+                                      alpha: isDark ? 0.12 : 0.8,
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: accent.withValues(alpha: 0.18),
+                                    ),
                                   ),
                                   child: LocalizedText(
                                     step.badge.toUpperCase(),
-                                    style: theme.textTheme.labelSmall?.copyWith(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       letterSpacing: 1.1,
-                                      color: colorScheme.onSecondaryContainer,
+                                      fontSize: 10,
+                                      color: mutedColor,
                                     ),
                                   ),
                                 ),
+
                                 const SizedBox(height: 10),
+
                                 LocalizedText(
                                   step.title,
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w800,
+                                    color: textColor,
+                                    letterSpacing: -0.3,
                                   ),
                                 ),
+
                                 const SizedBox(height: 10),
+
                                 LocalizedText(
                                   step.description,
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                    height: 1.35,
+                                    color: mutedColor,
+                                    height: 1.4,
                                   ),
                                 ),
+
                                 const SizedBox(height: 12),
+
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,
-                                    vertical: 8,
+                                    vertical: 9,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: colorScheme.surfaceContainerHighest
-                                        .withValues(alpha: 0.5),
-                                    borderRadius: BorderRadius.circular(10),
+                                    color: surface,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: borderColor,
+                                    ),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
                                         Iconsax.lamp_on,
-                                        size: 16,
-                                        color: colorScheme.primary,
+                                        size: 17,
+                                        color: accent,
                                       ),
                                       const SizedBox(width: 8),
                                       Flexible(
@@ -313,9 +385,10 @@ class _AppTourDialogState extends State<AppTourDialog> {
                                           step.tip,
                                           style: theme.textTheme.bodySmall
                                               ?.copyWith(
-                                                color: colorScheme.onSurface,
-                                                fontWeight: FontWeight.w500,
-                                              ),
+                                            color: textColor,
+                                            fontWeight: FontWeight.w500,
+                                            height: 1.35,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -329,27 +402,22 @@ class _AppTourDialogState extends State<AppTourDialog> {
                     ),
                   ),
 
-                  // Bottom Action Bar: Skip & Highlighted Next
+                  // Bottom action bar.
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                     decoration: BoxDecoration(
-                      color: colorScheme.surface,
+                      color: background,
                       border: Border(
-                        top: BorderSide(
-                          color: colorScheme.outlineVariant.withValues(
-                            alpha: 0.2,
-                          ),
-                        ),
+                        top: BorderSide(color: borderColor),
                       ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Skip Button (Subtle, non-distracting)
                         TextButton(
                           onPressed: _completeTour,
                           style: TextButton.styleFrom(
-                            foregroundColor: colorScheme.onSurfaceVariant,
+                            foregroundColor: mutedColor,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 12,
@@ -357,16 +425,19 @@ class _AppTourDialogState extends State<AppTourDialog> {
                           ),
                           child: const LocalizedText(
                             'Skip Tour',
-                            style: TextStyle(fontWeight: FontWeight.w500),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
 
-                        // Next Button (Highlighted, prominent accent color)
                         FilledButton.icon(
                           onPressed: _nextStep,
                           style: FilledButton.styleFrom(
-                            backgroundColor: colorScheme.primary,
-                            foregroundColor: colorScheme.onPrimary,
+                            backgroundColor: accent,
+                            foregroundColor: isDark
+                                ? _TourColors.darkBackground
+                                : Colors.white,
                             elevation: 2,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 22,
@@ -384,7 +455,7 @@ class _AppTourDialogState extends State<AppTourDialog> {
                             size: 18,
                           ),
                           label: LocalizedText(
-                            isLastStep ? "Start Exploring" : 'Next',
+                            isLastStep ? 'Start Exploring' : 'Next',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 15,
