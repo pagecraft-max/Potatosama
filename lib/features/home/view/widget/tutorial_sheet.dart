@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
@@ -77,16 +78,51 @@ class _TutorialSheetState extends State<TutorialSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final background = isDark
+        ? const Color(0xFF211820)
+        : const Color(0xFFFFF8F3);
+
+    final primary = isDark
+        ? const Color(0xFFE5A6B9)
+        : const Color(0xFF9D526D);
+
+    final textColor = isDark
+        ? const Color(0xFFF8EAF0)
+        : const Color(0xFF49323D);
+
+    final mutedColor = isDark
+        ? const Color(0xFFC7AEB9)
+        : const Color(0xFF8B737D);
+
+    final accentBackground = isDark
+        ? const Color(0xFF382631)
+        : const Color(0xFFF7E8EC);
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.6,
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        color: background,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(28),
+        ),
+        border: Border.all(
+          color: primary.withValues(alpha: 0.18),
+        ),
       ),
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
       child: Column(
         children: [
+          Container(
+            width: 38,
+            height: 4,
+            decoration: BoxDecoration(
+              color: primary.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          const SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -94,15 +130,21 @@ class _TutorialSheetState extends State<TutorialSheet> {
                 'How to Watch',
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
+                  color: textColor,
+                  letterSpacing: -0.4,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close),
+                style: IconButton.styleFrom(
+                  backgroundColor: accentBackground,
+                  foregroundColor: primary,
+                ),
+                icon: const Icon(Icons.close, size: 20),
                 onPressed: () => context.pop(),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           Expanded(
             child: PageView.builder(
               controller: _pageController,
@@ -110,29 +152,50 @@ class _TutorialSheetState extends State<TutorialSheet> {
               itemCount: _steps.length,
               itemBuilder: (context, index) {
                 final step = _steps[index];
+
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      step['icon'],
-                      size: 80,
-                      color: theme.colorScheme.primary,
+                    Container(
+                      width: 116,
+                      height: 116,
+                      decoration: BoxDecoration(
+                        color: accentBackground,
+                        borderRadius: BorderRadius.circular(34),
+                        border: Border.all(
+                          color: primary.withValues(alpha: 0.2),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: primary.withValues(alpha: 0.08),
+                            blurRadius: 22,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        step['icon'],
+                        size: 52,
+                        color: primary,
+                      ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 28),
                     LocalizedText(
                       step['title'],
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
+                        color: textColor,
+                        letterSpacing: -0.5,
+                        height: 1.2,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     LocalizedText(
                       step['description'],
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.7,
-                        ),
+                        color: mutedColor,
+                        height: 1.6,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -141,33 +204,49 @@ class _TutorialSheetState extends State<TutorialSheet> {
               },
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 children: List.generate(
                   _steps.length,
-                  (index) => Container(
+                  (index) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
                     margin: const EdgeInsets.only(right: 8),
-                    width: _currentPage == index ? 24 : 8,
+                    width: _currentPage == index ? 25 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color:
-                          _currentPage == index
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.primary.withValues(
-                                alpha: 0.3,
-                              ),
-                      borderRadius: BorderRadius.circular(4),
+                      color: _currentPage == index
+                          ? primary
+                          : primary.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                 ),
               ),
               FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: primary,
+                  foregroundColor: isDark
+                      ? const Color(0xFF291923)
+                      : Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 13,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
                 onPressed: _nextPage,
                 child: LocalizedText(
                   _currentPage == _steps.length - 1 ? 'Got it!' : 'Next',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
