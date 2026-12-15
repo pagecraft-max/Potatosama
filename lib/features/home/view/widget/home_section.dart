@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
@@ -25,6 +26,7 @@ class HomeSectionWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     final mode = ref.watch(uiSettingsProvider).cardStyle;
     final height = mode.getDimensions(context).height;
@@ -44,10 +46,22 @@ class HomeSectionWidget extends ConsumerWidget {
                 Expanded(
                   child: LocalizedText(
                     title,
-                    style: theme.textTheme.titleLarge,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 21,
+                      letterSpacing: -0.35,
+                      height: 1.2,
+                    ),
                   ),
                 ),
-                if (onTitleTap != null) const Icon(Icons.chevron_right_rounded),
+                if (onTitleTap != null)
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: isDark
+                        ? const Color(0xFFD49AAD)
+                        : const Color(0xFF8E465F),
+                    size: 25,
+                  ),
               ],
             ),
           ),
@@ -96,10 +110,6 @@ class HomeSectionWidget extends ConsumerWidget {
                         ],
                       )
                       : ListView.builder(
-                        // Keep the first card aligned with the section heading
-                        // instead of touching the viewport edge. This uses the
-                        // same 16dp Material content inset as the heading and
-                        // leaves the trailing card comfortably scrollable.
                         padding: const EdgeInsetsDirectional.symmetric(
                           horizontal: 16,
                         ),
@@ -117,7 +127,6 @@ class HomeSectionWidget extends ConsumerWidget {
             );
           },
         ),
-
         const SizedBox(height: 24),
       ],
     );
