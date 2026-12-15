@@ -1,3 +1,4 @@
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,8 +15,25 @@ import 'package:ani_dash/core/services/notification_inbox_service.dart';
 import 'package:ani_dash/features/ai/view/widgets/ask_nia_button.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
 
+// Nostalgic shoujo-inspired palette.
+class _RomcomColors {
+  static const cream = Color(0xFFFFF8F1);
+  static const softCream = Color(0xFFFFF0E9);
+  static const dustyRose = Color(0xFFD99AA5);
+  static const roseLight = Color(0xFFF3D8D9);
+  static const burgundy = Color(0xFF713E50);
+  static const mutedText = Color(0xFF96747B);
+  static const border = Color(0xFFEBD5D1);
+
+  static const darkBackground = Color(0xFF211820);
+  static const darkSurface = Color(0xFF33232F);
+  static const darkRose = Color(0xFFD9A0AE);
+  static const darkText = Color(0xFFFFE9E5);
+}
+
 class HeaderSection extends ConsumerWidget {
   final bool isDesktop;
+
   const HeaderSection({super.key, required this.isDesktop});
 
   @override
@@ -23,14 +41,25 @@ class HeaderSection extends ConsumerWidget {
     final activePlatform = ref.watch(
       authProvider.select((s) => s.activePlatform),
     );
+
     final user = ref.watch(
       authProvider.select(
         (s) =>
-            activePlatform == AuthPlatform.anilist ? s.anilistUser : s.malUser,
+            activePlatform == AuthPlatform.anilist
+                ? s.anilistUser
+                : s.malUser,
       ),
     );
-    final useNewUI = ref.watch(experimentalProvider.select((s) => s.newUI));
-    final colorScheme = Theme.of(context);
+
+    final useNewUI = ref.watch(
+      experimentalProvider.select((s) => s.newUI),
+    );
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark
+        ? _RomcomColors.darkRose
+        : _RomcomColors.burgundy;
+
     return Column(
       children: [
         SizedBox(height: MediaQuery.viewPaddingOf(context).top),
@@ -44,25 +73,25 @@ class HeaderSection extends ConsumerWidget {
               ActionPanel(isDesktop: isDesktop),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           const _DiscoverCard(),
-        ]
-        // NEW UI
-        else ...[
+        ] else ...[
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 4,
+              vertical: 10,
+            ),
             child: Row(
               children: [
                 GestureDetector(
-                  onTap:
-                      () => context.push(
-                        user != null
-                            ? '/settings/account/profile'
-                            : '/settings/account',
-                      ),
+                  onTap: () => context.push(
+                    user != null
+                        ? '/settings/account/profile'
+                        : '/settings/account',
+                  ),
                   child: _UserAvatar(user: user, size: 48),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,35 +100,37 @@ class HeaderSection extends ConsumerWidget {
                         getGreeting(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: colorScheme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.colorScheme.primary,
-                          fontWeight: FontWeight.w500,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
                         ),
                       ),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: LocalizedText(
-                            user?.name ?? "Guest",
-                            maxLines: 1,
-                            style: colorScheme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: LocalizedText(
+                          user?.name ?? 'Guest',
+                          maxLines: 1,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                            color: isDark
+                                ? _RomcomColors.darkText
+                                : _RomcomColors.burgundy,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 5),
                 const AskNiaButton(compact: true),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 const _NewsActionBadge(),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 const _NotificationInboxButton(),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 _ActionButton(
                   icon: Icons.settings_outlined,
                   onTap: () {
@@ -125,45 +156,53 @@ class _DiscoverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return _HeaderBaseCard(
       onTap: () => context.go('/browse'),
       gradient: LinearGradient(
-        colors: [
-          theme.colorScheme.primary.withValues(alpha: 0.15),
-          theme.colorScheme.primary.withValues(alpha: 0.02),
-        ],
+        colors: isDark
+            ? [
+                _RomcomColors.darkSurface,
+                _RomcomColors.darkBackground,
+              ]
+            : [
+                _RomcomColors.softCream,
+                _RomcomColors.cream,
+                const Color(0xFFF8E5E5),
+              ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
       child: Row(
         children: [
-          _buildLeadingIcon(theme),
-          const SizedBox(width: 16),
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? _RomcomColors.darkRose.withValues(alpha: 0.18)
+                  : _RomcomColors.roseLight,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(
+              Iconsax.discover_1,
+              color: isDark
+                  ? _RomcomColors.darkRose
+                  : _RomcomColors.burgundy,
+              size: 23,
+            ),
+          ),
+          const SizedBox(width: 15),
           const Expanded(child: _DiscoverTextContent()),
           Icon(
             Iconsax.arrow_right_3,
-            color: theme.colorScheme.primary,
-            size: 18,
+            color: isDark
+                ? _RomcomColors.darkRose
+                : _RomcomColors.burgundy,
+            size: 19,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 5),
         ],
-      ),
-    );
-  }
-
-  Widget _buildLeadingIcon(ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Icon(
-        Iconsax.discover_1,
-        color: theme.colorScheme.onPrimary,
-        size: 22,
       ),
     );
   }
@@ -174,20 +213,26 @@ class _DiscoverTextContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         LocalizedText(
           'Discover Anime',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: isDark
+                ? _RomcomColors.darkText
+                : _RomcomColors.burgundy,
           ),
         ),
         LocalizedText(
           'Find your next favorite series',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: isDark
+                ? _RomcomColors.darkRose
+                : _RomcomColors.mutedText,
           ),
         ),
       ],
@@ -209,18 +254,19 @@ class _NewsActionBadge extends ConsumerWidget {
 
 class UserProfileCard extends StatelessWidget {
   final AuthUser? user;
+
   const UserProfileCard({super.key, required this.user});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return _HeaderBaseCard(
-      color: theme.colorScheme.surface,
-      onTap:
-          () => context.push(
-            user != null ? '/settings/account/profile' : '/settings/account',
-          ),
+      onTap: () => context.push(
+        user != null
+            ? '/settings/account/profile'
+            : '/settings/account',
+      ),
       child: Row(
         children: [
           _UserAvatar(user: user),
@@ -231,17 +277,22 @@ class UserProfileCard extends StatelessWidget {
               children: [
                 LocalizedText(
                   user != null ? getGreeting() : 'Welcome!',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: isDark
+                        ? _RomcomColors.darkRose
+                        : _RomcomColors.mutedText,
                   ),
                 ),
                 LocalizedText(
                   user?.name ?? 'Guest',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: isDark
+                        ? _RomcomColors.darkText
+                        : _RomcomColors.burgundy,
+                  ),
                 ),
               ],
             ),
@@ -260,10 +311,19 @@ class _UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final decoration = BoxDecoration(
-      color: theme.colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(12),
+      color: isDark
+          ? _RomcomColors.darkSurface
+          : _RomcomColors.roseLight,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(
+        color: isDark
+            ? _RomcomColors.darkRose.withValues(alpha: 0.5)
+            : _RomcomColors.dustyRose.withValues(alpha: 0.6),
+        width: 1.2,
+      ),
     );
 
     if (user == null) {
@@ -271,25 +331,37 @@ class _UserAvatar extends StatelessWidget {
         width: size,
         height: size,
         decoration: decoration,
-        child: Icon(Iconsax.user, color: theme.colorScheme.primary),
+        child: Icon(
+          Iconsax.user,
+          color: isDark
+              ? _RomcomColors.darkRose
+              : _RomcomColors.burgundy,
+        ),
       );
     }
 
     return Hero(
       tag: 'user-avatar',
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: CachedNetworkImage(
-          imageUrl: user!.avatarUrl ?? '',
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          errorWidget:
-              (_, _, _) => Container(
-                color: decoration.color,
-                child: const Icon(Icons.person),
-              ),
-          placeholder: (_, _) => Container(color: decoration.color),
+      child: Container(
+        width: size,
+        height: size,
+        decoration: decoration,
+        padding: const EdgeInsets.all(2),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(13),
+          child: CachedNetworkImage(
+            imageUrl: user!.avatarUrl ?? '',
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorWidget: (_, _, _) => Container(
+              color: decoration.color,
+              child: const Icon(Icons.person),
+            ),
+            placeholder: (_, _) => Container(
+              color: decoration.color,
+            ),
+          ),
         ),
       ),
     );
@@ -298,6 +370,7 @@ class _UserAvatar extends StatelessWidget {
 
 class ActionPanel extends StatelessWidget {
   final bool isDesktop;
+
   const ActionPanel({super.key, required this.isDesktop});
 
   @override
@@ -322,11 +395,14 @@ class ActionPanel extends StatelessWidget {
         children: [
           if (!isDesktop) ...[
             const _NewsActionBadge(),
-            const SizedBox(width: 8),
+            const SizedBox(width: 7),
             const _NotificationInboxButton(),
-            const SizedBox(width: 8),
+            const SizedBox(width: 7),
           ],
-          const _ActionButton(icon: Iconsax.setting_2, route: '/settings'),
+          const _ActionButton(
+            icon: Iconsax.setting_2,
+            route: '/settings',
+          ),
         ],
       ),
     );
@@ -339,6 +415,7 @@ class _NotificationInboxButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(unreadNotificationCountProvider);
+
     return Badge(
       isLabelVisible: count > 0,
       label: LocalizedText(count > 99 ? '99+' : '$count'),
@@ -358,22 +435,38 @@ class _ActionButton extends StatelessWidget {
   final String? route;
   final VoidCallback? onTap;
 
-  const _ActionButton({required this.icon, this.route, this.onTap});
+  const _ActionButton({
+    required this.icon,
+    this.route,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Material(
-      color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.5),
-      borderRadius: BorderRadius.circular(14),
+      color: isDark
+          ? _RomcomColors.darkSurface
+          : _RomcomColors.roseLight.withValues(alpha: 0.75),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: isDark
+              ? _RomcomColors.darkRose.withValues(alpha: 0.25)
+              : _RomcomColors.border,
+        ),
+      ),
       child: InkWell(
         onTap: onTap ?? (route != null ? () => context.push(route!) : null),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Icon(
             icon,
-            color: theme.colorScheme.onSecondaryContainer,
+            color: isDark
+                ? _RomcomColors.darkRose
+                : _RomcomColors.burgundy,
             size: 20,
           ),
         ),
@@ -397,25 +490,42 @@ class _HeaderBaseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final radius = BorderRadius.circular(20);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(21);
 
     return Container(
       decoration: BoxDecoration(
         borderRadius: radius,
         border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+          color: isDark
+              ? _RomcomColors.darkRose.withValues(alpha: 0.2)
+              : _RomcomColors.border,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.12)
+                : _RomcomColors.burgundy.withValues(alpha: 0.045),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: radius,
         child: Material(
-          color: color ?? Colors.transparent,
+          color: color ??
+              (isDark
+                  ? _RomcomColors.darkSurface
+                  : _RomcomColors.cream),
           child: InkWell(
             onTap: onTap,
             child: Ink(
               decoration: BoxDecoration(gradient: gradient),
-              child: Padding(padding: const EdgeInsets.all(12), child: child),
+              child: Padding(
+                padding: const EdgeInsets.all(13),
+                child: child,
+              ),
             ),
           ),
         ),
