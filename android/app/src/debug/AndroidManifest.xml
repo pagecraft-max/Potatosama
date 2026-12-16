@@ -2,7 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
-        android:label="AniDash Debug"
+        android:label="AniSama"
         android:icon="@mipmap/ic_launcher"
         tools:replace="android:label">
     </application>
