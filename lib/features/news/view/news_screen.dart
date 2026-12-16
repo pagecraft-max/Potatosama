@@ -1,6 +1,4 @@
-import 'package:ani_dash/core/constants/anidash_social.dart';
 import 'package:ani_dash/core/models/universal/universal_news.dart';
-import 'package:ani_dash/features/news/view/widgets/instagram_news_card.dart';
 import 'package:ani_dash/features/news/view/widgets/news_card.dart';
 import 'package:ani_dash/features/news/view/widgets/news_compact_card.dart';
 import 'package:ani_dash/features/news/view_model/news_provider.dart';
@@ -143,25 +141,6 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverToBoxAdapter(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: maxContentWidth),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        horizontalPadding,
-                        12,
-                        horizontalPadding,
-                        0,
-                      ),
-                      child: const InstagramNewsCard(
-                        instagramUrl: AniDashSocial.instagramUrl,
-                        compact: true,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
               if (sourceNames.length > 1)
                 SliverToBoxAdapter(
                   child: Center(

@@ -1,0 +1,144 @@
+name: Prepare upstream AniDash integration
+
+on:
+  schedule:
+    - cron: "23 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-anidash-sync
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out Potatosama
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Detect the newest upstream release tag
+        id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+          tags=$(git ls-remote --tags --refs https://github.com/anshdeepofficial1/AniDash.git |
+            awk '{ sub("refs/tags/", "", $2); print $2 }' |
+            grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' |
+            sort -V || true)
+          tag=$(printf '%s\n' "$tags" | tail -n 1)
+          if [ -z "$tag" ]; then
+            echo "::error::No stable upstream version tags were found."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare isolated integration branch
+        id: branch
+        env:
+          UPSTREAM_TAG: ${{ steps.detect.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="upstream-sync/$UPSTREAM_TAG"
+          upstream_ref="refs/tags/upstream/$UPSTREAM_TAG"
+
+          git fetch --no-tags https://github.com/anshdeepofficial1/AniDash.git \
+            "refs/tags/$UPSTREAM_TAG:$upstream_ref"
+          git fetch origin main
+
+          if git merge-base --is-ancestor "$upstream_ref" origin/main; then
+            echo "Upstream $UPSTREAM_TAG is already integrated."
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          existing_pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json url --jq '.[0].url // empty')
+          if [ -n "$existing_pr" ]; then
+            echo "An integration PR is already open: $existing_pr"
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null 2>&1; then
+            echo "::error::Branch $branch already exists without an open PR; inspect it before retrying."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch" origin/main
+          if ! git merge --no-ff --no-edit "$upstream_ref"; then
+            echo "::error::Upstream $UPSTREAM_TAG conflicts with Potatosama. Main was not changed; resolve the integration manually."
+            exit 1
+          fi
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "needed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Flutter
+        if: steps.branch.outputs.needed == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.35.7"
+          channel: stable
+          cache: true
+
+      - name: Resolve Flutter packages
+        if: steps.branch.outputs.needed == 'true'
+        run: flutter pub get
+
+      - name: Analyze integration candidate
+        if: steps.branch.outputs.needed == 'true'
+        run: flutter analyze
+
+      - name: Run focused regression tests
+        if: steps.branch.outputs.needed == 'true'
+        run: |
+          flutter test test/unit/extension_repo_routing_test.dart
+          flutter test test/unit/episode_source_routing_test.dart
+          flutter test test/unit/hindi_extension_support_test.dart
+          flutter test test/unit/hindi_matcher_test.dart
+          flutter test test/unit/hindi_dub_and_authoritative_source_test.dart
+          flutter test test/unit/anilist_auth_service_test.dart
+          flutter test test/unit/notification_inbox_test.dart
+          flutter test test/unit/hls_audio_download_test.dart
+          flutter test test/unit/mal_oauth_config_test.dart
+          flutter test test/unit/stream_headers_test.dart
+          flutter test test/unit/hls_playback_relay_test.dart
+          flutter test test/unit/player_buffer_policy_test.dart
+          flutter test test/unit/download_progress_test.dart
+
+      - name: Push branch and open review pull request
+        if: steps.branch.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_TAG: ${{ steps.detect.outputs.tag }}
+          SYNC_BRANCH: ${{ steps.branch.outputs.branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git push origin "$SYNC_BRANCH"
+          cat > pr_body.md <<'EOF'
+          ## Upstream integration candidate
+
+          This branch merges upstream AniDash tag [@UPSTREAM_TAG@](https://github.com/anshdeepofficial1/AniDash/releases/tag/@UPSTREAM_TAG@) into Potatosama. Review the diff for edition-specific branding, configuration, and behavior before merging.
+
+          Flutter analysis and the focused extension, download, playback, and OAuth regression tests passed before this PR was opened.
+
+          This workflow never updates `main`, creates a release, or publishes an APK. Merge only after maintainer review; publish Potatosama releases separately through this repository's release workflow.
+          EOF
+          sed -i "s/@UPSTREAM_TAG@/$UPSTREAM_TAG/g" pr_body.md
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "$SYNC_BRANCH" \
+            --title "Review AniDash upstream $UPSTREAM_TAG integration" \
+            --body-file pr_body.md

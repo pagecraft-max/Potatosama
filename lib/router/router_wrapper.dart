@@ -29,7 +29,6 @@ import 'package:ani_dash/helpers/ui.dart';
 import 'package:ani_dash/router/desktop/mac_desktop_sidebar.dart';
 import 'package:ani_dash/router/desktop/mac_desktop_top_bar.dart';
 import 'package:ani_dash/router/desktop/desktop_adaptive_scaffold.dart';
-import 'package:ani_dash/features/settings/view/widgets/release_social_showcase_dialog.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class NavItem {
@@ -200,9 +199,6 @@ class _AppRouterScreenState extends ConsumerState<AppRouterScreen>
       try {
         await ref.read(permissionsProvider.notifier).checkAll();
       } catch (_) {}
-      if (mounted) {
-        await ReleaseSocialShowcaseDialog.showIfNeeded(context);
-      }
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) _checkForScheduledUpdate(isAppOpen: true);
       });

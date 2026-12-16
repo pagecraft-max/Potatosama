@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ani_dash/features/news/view/news_screen.dart';
 import 'package:ani_dash/features/news/view/widgets/news_card.dart';
 import 'package:ani_dash/features/news/view_model/news_provider.dart';
-import 'package:ani_dash/core/constants/anidash_social.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class _RomcomNewsColors {
@@ -79,16 +77,6 @@ class HomeNewsSection extends ConsumerWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _NewsActionButton(
-                        icon: Icons.camera_alt_rounded,
-                        tooltip: 'Instant news on Instagram',
-                        isDark: isDark,
-                        onPressed: () => launchUrl(
-                          Uri.parse(AniDashSocial.instagramUrl),
-                          mode: LaunchMode.externalApplication,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
                       _NewsActionButton(
                         icon: Icons.arrow_forward_rounded,
                         tooltip: 'View All News',

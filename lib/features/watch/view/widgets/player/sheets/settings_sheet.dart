@@ -9,7 +9,6 @@ import 'package:ani_dash/features/watch/view_model/episode_stream_provider.dart'
 import 'package:ani_dash/features/watch/view/widgets/player/dialogs/jump_to_time_dialog.dart';
 import 'package:ani_dash/shared/providers/settings/player_notifier.dart';
 import 'package:ani_dash/features/watch/view_model/player/pip_controller.dart';
-import 'package:ani_dash/shared/ui/sponsor/sponsor_dialog.dart';
 import 'package:ani_dash/helpers/show_subtitle_sidebar.dart';
 import 'package:ani_dash/core/utils/video_quality_label.dart';
 import 'package:ani_dash/core/utils/language_utils.dart';
@@ -409,22 +408,6 @@ class SettingsSheetContent extends ConsumerWidget {
                             ],
                           ),
                     );
-                  },
-                ),
-                const Divider(),
-                ListTile(
-                  dense: true,
-                  leading: const Icon(
-                    Icons.favorite_rounded,
-                    color: Colors.pinkAccent,
-                  ),
-                  title: const LocalizedText('Sponsor AniDash 💖'),
-                  subtitle: const LocalizedText(
-                    'Keep AniDash 100% free & ad-free',
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    SponsorDialog.show(context);
                   },
                 ),
               ],

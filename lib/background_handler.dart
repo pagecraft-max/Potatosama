@@ -79,7 +79,7 @@ Future<bool> _checkForAppUpdate(Map<String, dynamic>? inputData) async {
     final response = await http
         .get(
           Uri.parse(
-            'https://api.github.com/repos/anshdeepofficial1/AniDash/releases?per_page=10',
+            'https://api.github.com/repos/pagecraft-max/Potatosama/releases?per_page=10',
           ),
           headers: const {
             'Accept': 'application/vnd.github.v3+json',

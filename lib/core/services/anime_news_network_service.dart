@@ -32,7 +32,6 @@ class AnimeNewsNetworkService {
   final UniversalHttpClient _client = UniversalHttpClient.instance;
 
   List<NewsSourceInfo> sourceStatus = const [];
-  String? instagramUrl;
 
   Future<String> _fetch(String url) async {
     final res = await _client.get(Uri.parse(url));
@@ -69,10 +68,6 @@ class AnimeNewsNetworkService {
           )
           .where((source) => source.id.isNotEmpty)
           .toList(growable: false);
-      final social = decoded['social'];
-      if (social is Map && social['instagramUrl'] is String) {
-        instagramUrl = social['instagramUrl'] as String;
-      }
       return (decoded['items'] as List)
           .whereType<Map>()
           .map(

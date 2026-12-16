@@ -26,8 +26,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: readme-badge-data
+          ref: main
           fetch-depth: 0
+      - name: Prepare the dedicated badge branch
+        run: |
+          if git ls-remote --exit-code origin refs/heads/readme-badge-data >/dev/null 2>&1; then
+            git fetch origin readme-badge-data
+            git switch -c readme-badge-data --track origin/readme-badge-data
+          else
+            git switch -c readme-badge-data origin/main
+          fi
       - name: Sync latest badge script from main
         run: |
           git checkout origin/main -- .github/scripts/update_readme_badges.py || true
@@ -43,5 +51,5 @@ jobs:
             echo "Badges are already current"
             exit 0
           fi
-          git -c user.name="Anshdeep Singh" -c user.email="anshdeepofficial@users.noreply.github.com" commit -m "docs: refresh README badge counts"
+          git -c user.name="Potatosama" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "docs: refresh README badge counts"
           git push origin HEAD:readme-badge-data

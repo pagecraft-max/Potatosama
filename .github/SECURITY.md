@@ -10,11 +10,10 @@ We actively provide security updates, bug fixes, and vulnerability patches for t
 
 | Version | Supported | Status |
 | :--- | :---: | :--- |
-| **2.1.x** | :white_check_mark: | Active (Current Release) |
-| **2.0.x** | :white_check_mark: | Maintenance Only |
-| **< 2.0.0** | :x: | End of Life (Deprecated) |
+| **4.2.x** | :white_check_mark: | Current independent edition |
+| **< 4.2.0** | :x: | Upgrade to the latest release |
 
-Users are strongly encouraged to upgrade to the latest available release from [GitHub Releases](https://github.com/anshdeepofficial1/AniDash/releases).
+Users are strongly encouraged to upgrade to the latest [Potatosama release](https://github.com/pagecraft-max/Potatosama/releases).
 
 ---
 
@@ -25,13 +24,8 @@ If you discover a security vulnerability, sensitive token exposure, or security-
 ### Preferred Reporting Channels
 
 1. **GitHub Private Vulnerability Reporting**:
-   - Navigate to the **[Security Advisories](https://github.com/anshdeepofficial1/AniDash/security/advisories/new)** tab in this repository.
+   - Navigate to the **[Security Advisories](https://github.com/pagecraft-max/Potatosama/security/advisories/new)** tab in this repository.
    - Click **"Report a vulnerability"** to open a confidential draft advisory directly to repository maintainers.
-
-2. **Direct Maintainer Contact**:
-   - **Email**: `anshdeepofficial1@gmail.com`
-   - **AniList**: [Profile #8013267](https://anilist.co/user/8013267/)
-   - Subject line: `[SECURITY] AniDash Vulnerability Report - <Brief Description>`
 
 ### Information to Include in Your Report
 

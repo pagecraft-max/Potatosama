@@ -34,7 +34,7 @@ class UpdateService {
     try {
       final response = await _httpClient.get(
         Uri.parse(
-          'https://api.github.com/repos/anshdeepofficial1/AniDash/releases?per_page=10',
+          'https://api.github.com/repos/pagecraft-max/Potatosama/releases?per_page=10',
         ),
       );
 

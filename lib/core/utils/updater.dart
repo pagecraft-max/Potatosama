@@ -23,10 +23,7 @@ Future<void> checkForUpdates(
   bool useTestReleases = false,
 }) async {
   try {
-    final repo =
-        useTestReleases
-            ? 'anshdeepofficial1/Anidash-test-releases'
-            : 'anshdeepofficial1/AniDash';
+    const repo = 'pagecraft-max/Potatosama';
 
     final pageSize = (includeBeta || includeAlpha) ? 10 : 5;
     final url = Uri.parse(

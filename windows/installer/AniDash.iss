@@ -1,5 +1,5 @@
 #define MyAppName "AniDash"
-#define MyAppPublisher "Anshdeep Singh"
+#define MyAppPublisher "Potatosama"
 #define MyAppExeName "AniDash.exe"
 
 [Setup]

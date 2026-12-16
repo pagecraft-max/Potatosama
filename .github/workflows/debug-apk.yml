@@ -64,6 +64,25 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Analyze Flutter code
+        run: flutter analyze
+
+      - name: Run upstream and app regression tests
+        run: |
+          flutter test test/unit/extension_repo_routing_test.dart
+          flutter test test/unit/episode_source_routing_test.dart
+          flutter test test/unit/hindi_extension_support_test.dart
+          flutter test test/unit/hindi_matcher_test.dart
+          flutter test test/unit/hindi_dub_and_authoritative_source_test.dart
+          flutter test test/unit/anilist_auth_service_test.dart
+          flutter test test/unit/notification_inbox_test.dart
+          flutter test test/unit/hls_audio_download_test.dart
+          flutter test test/unit/mal_oauth_config_test.dart
+          flutter test test/unit/stream_headers_test.dart
+          flutter test test/unit/hls_playback_relay_test.dart
+          flutter test test/unit/player_buffer_policy_test.dart
+          flutter test test/unit/download_progress_test.dart
+
       - name: Build debug APK
         run: flutter build apk --debug --no-tree-shake-icons --dart-define-from-file=keys.json
 

@@ -6,7 +6,6 @@ import 'package:ani_dash/features/settings/view/widgets/settings_item.dart';
 import 'package:ani_dash/features/settings/view/widgets/settings_section.dart';
 import 'package:ani_dash/features/ai/view/widgets/anidash_ai_emblem.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:ani_dash/core/services/developer_access_service.dart';
 import 'package:ani_dash/core/utils/env_loader.dart';
 import 'package:ani_dash/shared/auth/providers/auth_notifier.dart';
@@ -235,32 +234,6 @@ class SettingsScreen extends ConsumerWidget {
                   titleColor: colorScheme.primary,
                   onTap: () {},
                   children: [
-                    NormalSettingsItem(
-                      icon: Icon(Iconsax.coffee, color: colorScheme.primary),
-                      accent: colorScheme.primary,
-                      title: 'Buy Me a Coffee',
-                      description: 'Support the developer directly',
-                      onTap:
-                          () => launchUrl(
-                            Uri.parse(
-                              'https://buymeacoffee.com/anshdeepofficial',
-                            ),
-                            mode: LaunchMode.externalApplication,
-                          ),
-                    ),
-                    NormalSettingsItem(
-                      icon: Icon(Iconsax.heart, color: colorScheme.primary),
-                      accent: colorScheme.primary,
-                      title: 'GitHub Sponsors',
-                      description: 'Sponsor the development on GitHub',
-                      onTap:
-                          () => launchUrl(
-                            Uri.parse(
-                              'https://github.com/sponsors/anshdeepofficial1',
-                            ),
-                            mode: LaunchMode.externalApplication,
-                          ),
-                    ),
                     NormalSettingsItem(
                       icon: Icon(
                         Iconsax.message_question,

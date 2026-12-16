@@ -1,6 +1,6 @@
 const ANILIST_ENDPOINT = 'https://graphql.anilist.co';
 const ADMIN_ANILIST_ID = process.env.ADMIN_ANILIST_ID || '8013267';
-const REPO = process.env.GITHUB_REPOSITORY || 'anshdeepofficial1/AniDash';
+const REPO = process.env.GITHUB_REPOSITORY || 'pagecraft-max/Potatosama';
 
 function config() {
   return {

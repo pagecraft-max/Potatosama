@@ -11,7 +11,6 @@ import 'package:ani_dash/features/watch/view_model/episode_list_provider.dart';
 import 'package:ani_dash/features/watch/view_model/episode_stream_provider.dart';
 import 'package:ani_dash/features/watch/view_model/player/player_provider.dart';
 import 'package:ani_dash/features/watch/view_model/watch_sync_notifier.dart';
-import 'package:ani_dash/shared/ui/sponsor/sponsor_dialog.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class EpisodeActionsSheet extends ConsumerWidget {
@@ -298,23 +297,6 @@ class EpisodeActionsSheet extends ConsumerWidget {
               },
             ),
 
-            // 6. Sponsor AniDash
-            ListTile(
-              dense: true,
-              leading: const Icon(
-                Icons.favorite_rounded,
-                color: Colors.pinkAccent,
-              ),
-              title: const LocalizedText(
-                'Support AniDash 💖',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: const LocalizedText('Keep AniDash 100% free & ad-free'),
-              onTap: () {
-                onDismiss();
-                SponsorDialog.show(context);
-              },
-            ),
           ],
         ),
       ),

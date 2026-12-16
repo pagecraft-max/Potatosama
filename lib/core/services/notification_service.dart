@@ -359,9 +359,10 @@ class NotificationService {
     );
 
     const updateChannel = AndroidNotificationChannel(
-      'AniDash_updates',
-      'App Updates',
-      description: 'Notifications when a new AniDash version is available',
+      'Potatosama_updates',
+      'AniDash Updates',
+      description:
+          'Notifications for releases of the Potatosama AniDash edition',
       importance: Importance.max,
       playSound: true,
       enableVibration: true,
@@ -396,6 +397,9 @@ class NotificationService {
       );
       await androidImplementation?.deleteNotificationChannel(
         'AniDash_episodes_channel',
+      );
+      await androidImplementation?.deleteNotificationChannel(
+        'AniDash_updates',
       );
       await androidImplementation?.deleteNotificationChannel(
         'AniDash_updates_channel',
@@ -530,10 +534,10 @@ class NotificationService {
 
     final details = NotificationDetails(
       android: _buildAndroidDetails(
-        channelBaseId: 'AniDash_updates',
-        channelName: 'App Updates',
+        channelBaseId: 'Potatosama_updates',
+        channelName: 'AniDash Updates',
         channelDescription:
-            'Notifications when a new AniDash version is available',
+            'Notifications for releases of the Potatosama AniDash edition',
         styleInformation: BigTextStyleInformation(
           body ?? 'Notifications are enabled and using your system sound.',
           contentTitle: title ?? 'AniDash Notification Test',
@@ -1021,7 +1025,7 @@ class NotificationService {
     const notifId = 1901;
     await NotificationInboxService().add(
       title: 'AniDash v$version is available',
-      body: 'A new stable version is ready to install.',
+      body: 'A new Potatosama AniDash release is ready to install.',
       route: '/settings/update',
       dedupeKey: 'update:$version',
       systemNotificationId: notifId,
@@ -1029,17 +1033,17 @@ class NotificationService {
     await ensureSoundChannelsCreated();
 
     const styleInfo = BigTextStyleInformation(
-      'A new version has been released on GitHub. Tap to update or snooze.',
+      'A new Potatosama AniDash release is available. Tap to update or snooze.',
       contentTitle: 'AniDash Update Available',
-      summaryText: 'New version available',
+      summaryText: 'New AniDash version available',
     );
 
     final details = NotificationDetails(
       android: _buildAndroidDetails(
-        channelBaseId: 'AniDash_updates',
-        channelName: 'App Updates',
+        channelBaseId: 'Potatosama_updates',
+        channelName: 'AniDash Updates',
         channelDescription:
-            'Notifications when a new AniDash version is available',
+            'Notifications for releases of the Potatosama AniDash edition',
         styleInformation: styleInfo,
         actions: const <AndroidNotificationAction>[
           AndroidNotificationAction(
@@ -1066,13 +1070,13 @@ class NotificationService {
     await _safeShow(
       notifId,
       'AniDash v$version is available',
-      'A new version has been released on GitHub. Tap to update or snooze.',
+      'A new Potatosama AniDash release is available. Tap to update or snooze.',
       details,
       payload: 'update:$version',
-      channelBaseId: 'AniDash_updates',
-      channelName: 'App Updates',
+      channelBaseId: 'Potatosama_updates',
+      channelName: 'AniDash Updates',
       channelDescription:
-          'Notifications when a new AniDash version is available',
+          'Notifications for releases of the Potatosama AniDash edition',
       styleInformation: styleInfo,
     );
   }

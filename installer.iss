@@ -2,7 +2,7 @@
 AppId={{0516D984-72BF-47D4-BFBC-B2B8FD563479}}
 AppName=AniDash
 AppVersion=1.19.4
-AppPublisher=Anshdeep Singh
+AppPublisher=Potatosama
 DefaultDirName={autopf}\AniDash
 DefaultGroupName=AniDash
 OutputDir=build\windows\x64\installer

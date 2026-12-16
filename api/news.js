@@ -243,14 +243,8 @@ export default async function handler(req, res) {
     return { id, name, kind, language, status, itemCount: result.items.length, ...(error ? { error } : {}) };
   });
 
-  const instagramUrl = safeUrl(
-    process.env.ANIDASH_INSTAGRAM_URL ||
-      'https://www.instagram.com/anidash.official/',
-  );
-  const social = instagramUrl ? { instagramUrl } : {};
-
   if (!items.length) {
-    return res.status(502).json({ error: 'Anime news is temporarily unavailable', items: [], sources, social });
+    return res.status(502).json({ error: 'Anime news is temporarily unavailable', items: [], sources });
   }
-  return res.json({ items, sources, social, generatedAt: new Date().toISOString() });
+  return res.json({ items, sources, generatedAt: new Date().toISOString() });
 }

@@ -838,7 +838,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                     onPressed:
                         () => launchUrl(
                           Uri.parse(
-                            'https://github.com/anshdeepofficial1/AniDash/releases',
+                            'https://github.com/pagecraft-max/Potatosama/releases',
                           ),
                         ),
                     icon: const Icon(Icons.code_rounded, size: 15),

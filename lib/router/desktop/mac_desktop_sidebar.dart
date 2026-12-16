@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/features/home/view_model/watch_history_notifier.dart';
 import 'package:ani_dash/shared/auth/providers/auth_notifier.dart';
-import 'package:ani_dash/shared/ui/sponsor/sponsor_dialog.dart';
 import 'package:ani_dash/shared/ui/brand_logo.dart';
 import 'package:ani_dash/router/router_wrapper.dart';
 import 'package:ani_dash/main.dart';
@@ -756,15 +755,6 @@ class _MacDesktopSidebarState extends ConsumerState<MacDesktopSidebar> {
                           ),
                         ],
                       ),
-                    ),
-                    IconButton(
-                      iconSize: 16,
-                      tooltip: 'Sponsor AniDash 💖',
-                      icon: const Icon(
-                        Icons.favorite_rounded,
-                        color: Colors.pinkAccent,
-                      ),
-                      onPressed: () => SponsorDialog.show(context),
                     ),
                   ],
                 ),

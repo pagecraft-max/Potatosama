@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:ani_dash/shared/ui/instagram_logo.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class SettingsSearchDelegate extends SearchDelegate<void> {
@@ -139,16 +138,9 @@ class SettingsSearchDelegate extends SearchDelegate<void> {
       Iconsax.refresh,
     ),
     _SettingsSearchEntry(
-      'AniDash on Instagram',
-      'Support',
-      'Instagram social follow anime news instant updates app features',
-      '/settings/about',
-      Icons.camera_alt_rounded,
-    ),
-    _SettingsSearchEntry(
       'About AniDash',
       'Support',
-      'developer Anshdeep Singh GitHub version licenses',
+      'Potatosama edition GitHub version licenses',
       '/settings/about',
       Iconsax.info_circle,
     ),
@@ -208,10 +200,7 @@ class SettingsSearchDelegate extends SearchDelegate<void> {
       itemBuilder: (context, index) {
         final entry = matches[index];
         return ListTile(
-          leading:
-              entry.title == 'AniDash on Instagram'
-                  ? const InstagramLogo(size: 28)
-                  : Icon(entry.icon),
+          leading: Icon(entry.icon),
           title: LocalizedText(entry.title),
           subtitle: LocalizedText(entry.section),
           trailing: const Icon(Icons.chevron_right_rounded),

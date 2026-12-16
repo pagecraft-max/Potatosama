@@ -46,7 +46,7 @@ class _UpdateDialogState extends State<UpdateDialog>
   bool _cancelRequested = false;
 
   final String _linuxCmd =
-      'bash <(curl -fsSL https://raw.githubusercontent.com/anshdeepofficial1/AniDash/main/install.sh)';
+      'bash <(curl -fsSL https://raw.githubusercontent.com/pagecraft-max/Potatosama/main/install.sh)';
 
   @override
   void initState() {
@@ -101,16 +101,16 @@ class _UpdateDialogState extends State<UpdateDialog>
             : 'v${widget.latestVersion}';
     final isBeta = tag.toLowerCase().contains('beta');
     if (Platform.isWindows) {
-      return 'https://github.com/anshdeepofficial1/AniDash/releases/download/$tag/AniDash-$tag-Setup.exe';
+      return 'https://github.com/pagecraft-max/Potatosama/releases/download/$tag/AniDash-$tag-Setup.exe';
     }
     if (Platform.isMacOS) {
-      return 'https://github.com/anshdeepofficial1/AniDash/releases/download/$tag/AniDash-$tag-macOS.dmg';
+      return 'https://github.com/pagecraft-max/Potatosama/releases/download/$tag/AniDash-$tag-macOS.dmg';
     }
     final apkName =
         isBeta
             ? 'AniDash-Beta-$tag-Universal.apk'
             : 'AniDash-$tag-Universal.apk';
-    return 'https://github.com/anshdeepofficial1/AniDash/releases/download/$tag/$apkName';
+    return 'https://github.com/pagecraft-max/Potatosama/releases/download/$tag/$apkName';
   }
 
   Future<void> _handleUpdateAction() async {
@@ -360,7 +360,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                     onPressed:
                         () => launchUrl(
                           Uri.parse(
-                            'https://github.com/anshdeepofficial1/AniDash/releases',
+                            'https://github.com/pagecraft-max/Potatosama/releases',
                           ),
                         ),
                     icon: const Icon(Icons.code_rounded, size: 18),
@@ -611,7 +611,7 @@ class _UpdateDialogState extends State<UpdateDialog>
                               onPressed:
                                   () => launchUrl(
                                     Uri.parse(
-                                      'https://github.com/anshdeepofficial1/AniDash/releases',
+                                      'https://github.com/pagecraft-max/Potatosama/releases',
                                     ),
                                   ),
                               icon: const Icon(Icons.code_rounded, size: 16),

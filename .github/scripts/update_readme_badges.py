@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "anshdeepofficial1/AniDash")
+REPO = os.environ.get("GITHUB_REPOSITORY", "pagecraft-max/Potatosama")
 API = f"https://api.github.com/repos/{REPO}"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 OUT = Path("assets/badges")

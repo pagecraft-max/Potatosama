@@ -323,13 +323,13 @@ class FeedbackService {
     }
   }
 
-  /// Live query GitHub issues for anshdeepofficial1/AniDash
+  /// Live query GitHub issues for pagecraft-max/Potatosama
   Future<List<GitHubIssueItem>> fetchGitHubIssues({
     String state = 'all',
   }) async {
     try {
       final uri = Uri.parse(
-        'https://api.github.com/repos/anshdeepofficial1/AniDash/issues?state=$state&per_page=50',
+        'https://api.github.com/repos/pagecraft-max/Potatosama/issues?state=$state&per_page=50',
       );
       final response = await http.get(
         uri,
@@ -375,7 +375,7 @@ class FeedbackService {
         headers['Authorization'] = 'Bearer $token';
       }
       final uri = Uri.parse(
-        'https://api.github.com/repos/anshdeepofficial1/AniDash/issues/$issueNumber/comments',
+        'https://api.github.com/repos/pagecraft-max/Potatosama/issues/$issueNumber/comments',
       );
       final response = await http
           .get(uri, headers: headers)
@@ -398,7 +398,7 @@ class FeedbackService {
       if (activeToken == null || activeToken.isEmpty) return false;
 
       final uri = Uri.parse(
-        'https://api.github.com/repos/anshdeepofficial1/AniDash/issues/$issueNumber/comments',
+        'https://api.github.com/repos/pagecraft-max/Potatosama/issues/$issueNumber/comments',
       );
       final response = await http
           .post(
@@ -430,7 +430,7 @@ class FeedbackService {
       if (activeToken == null || activeToken.isEmpty) return false;
 
       final uri = Uri.parse(
-        'https://api.github.com/repos/anshdeepofficial1/AniDash/issues/$issueNumber',
+        'https://api.github.com/repos/pagecraft-max/Potatosama/issues/$issueNumber',
       );
       final response = await http
           .patch(
@@ -517,7 +517,7 @@ class FeedbackService {
         // Find developer replies
         final devReplies = comments.where((c) {
           final author = c.author.toLowerCase();
-          return author == 'anshdeepofficial1' || author.contains('anshdeep') || author.contains('admin');
+          return author == 'pagecraft-max' || author.contains('admin');
         }).toList();
 
         if (devReplies.isNotEmpty) {
