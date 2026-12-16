@@ -20,7 +20,6 @@ import 'package:ani_dash/shared/providers/anime_source_health_provider.dart';
 import 'package:ani_dash/router/router_config.dart';
 import 'package:ani_dash/shared/ui/security_gate.dart';
 import 'package:ani_dash/shared/localization/app_localization_controller.dart';
-import 'package:ani_dash/shared/localization/localized_text.dart';
 
 late Isar isar;
 late SharedPreferencesWithCache sharedPrefs;
