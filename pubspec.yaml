@@ -136,7 +136,7 @@ flutter_launcher_icons:
   android: true
   image_path: "assets/icons/anidash_logo.png"
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/icons/anidash_logo_light.png"
+  adaptive_icon_foreground: "assets/icons/anidash_adaptive_foreground.png"
   windows:
     generate: true
     image_path: "assets/icons/anidash_logo.png"
