@@ -82,29 +82,103 @@ void main(List<String> args) async {
   runApp(const ProviderScope(child: MyApp()));
 }
 
-class StartupScreen extends StatelessWidget {
+class StartupScreen extends StatefulWidget {
   const StartupScreen({super.key});
 
   @override
+  State<StartupScreen> createState() => _StartupScreenState();
+}
+
+class _StartupScreenState extends State<StartupScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        backgroundColor: Color(0xFF100D18),
+        backgroundColor: const Color(0xFF100D18),
         body: Center(
-          child: Text(
-            'ANISAMA',
-            style: TextStyle(
-              color: Color(0xFFF4EBDD),
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 7,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/icons/anidash_logo.png',
+                width: 124,
+                height: 124,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+              const SizedBox(height: 34),
+              SizedBox(
+                width: 104,
+                height: 3,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: AnimatedBuilder(
+                    animation: _controller,
+                    builder: (context, _) => CustomPaint(
+                      painter: _StartupLoadingPainter(_controller.value),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+class _StartupLoadingPainter extends CustomPainter {
+  const _StartupLoadingPainter(this.progress);
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final track = Paint()..color = const Color(0xFF393341);
+    final active = Paint()
+      ..color = const Color(0xFFE5D9F5)
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Offset.zero & size,
+        const Radius.circular(10),
+      ),
+      track,
+    );
+
+    final segmentWidth = size.width * 0.34;
+    final left = (size.width + segmentWidth) * progress - segmentWidth;
+    final visibleLeft = left.clamp(0.0, size.width);
+    final visibleRight = (left + segmentWidth).clamp(0.0, size.width);
+    if (visibleRight > visibleLeft) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(visibleLeft, 0, visibleRight, size.height),
+          const Radius.circular(10),
+        ),
+        active,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StartupLoadingPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class MyApp extends ConsumerWidget {
