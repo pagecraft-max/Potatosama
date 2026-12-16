@@ -41,6 +41,9 @@ void main(List<String> args) async {
     return true;
   };
 
+  // Show a Flutter frame immediately while databases and services initialize.
+  runApp(const StartupScreen());
+
   try {
     AppLogger.i('Starting app initialization');
     await AppInitializer.initialize();
@@ -49,8 +52,19 @@ void main(List<String> args) async {
     AppLogger.e('Error initializing app: $e', e, st);
     runApp(
       MaterialApp(
+        debugShowCheckedModeBanner: false,
         home: Scaffold(
-          body: Center(child: LocalizedText('Initialization failed: $e')),
+          backgroundColor: const Color(0xFF100D18),
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                'AniSama could not start. Please restart the app.\\n\\n$e',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -66,6 +80,31 @@ void main(List<String> args) async {
   );
 
   runApp(const ProviderScope(child: MyApp()));
+}
+
+class StartupScreen extends StatelessWidget {
+  const StartupScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: Color(0xFF100D18),
+        body: Center(
+          child: Text(
+            'ANISAMA',
+            style: TextStyle(
+              color: Color(0xFFF4EBDD),
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 7,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class MyApp extends ConsumerWidget {
