@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/ui/screen_title_style.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
@@ -786,11 +787,7 @@ class _Header extends StatelessWidget {
                                     Expanded(
                                       child: LocalizedText(
                                         'Discover Anime',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.headlineLarge?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                        style: screenTitleStyle(context),
                                       ),
                                     ),
                                     const AskNiaButton(compact: true),

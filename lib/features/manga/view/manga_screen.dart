@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/ui/screen_title_style.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
@@ -527,9 +528,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                     ),
                     LocalizedText(
                       user?.name ?? 'Manga Reader',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: screenTitleStyle(context),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

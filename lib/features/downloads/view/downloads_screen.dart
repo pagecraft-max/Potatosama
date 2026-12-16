@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/ui/screen_title_style.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:flutter/foundation.dart';
@@ -55,7 +56,10 @@ class DownloadsScreen extends ConsumerWidget {
                       },
                     )
                     : null,
-            title: LocalizedText(isAdult ? '18+ Downloads' : 'Downloads'),
+            title: LocalizedText(
+              isAdult ? '18+ Downloads' : 'Downloads',
+              style: screenTitleStyle(context),
+            ),
             actions: const [AskNiaButton(compact: true), SizedBox(width: 8)],
             bottom: TabBar(
               tabs: const [

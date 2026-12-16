@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/ui/screen_title_style.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ani_dash/shared/ui/cards/anime/anime_card.dart';
@@ -259,7 +260,10 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen>
         title:
             isSelectionMode
                 ? LocalizedText('${selected.length} Selected')
-                : const LocalizedText('Your Library'),
+                : LocalizedText(
+                  'Your Library',
+                  style: screenTitleStyle(context),
+                ),
         actions: [
           if (isSelectionMode)
             IconButton(

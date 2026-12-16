@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ani_dash/shared/providers/settings/ui_notifier.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
 
@@ -49,7 +52,7 @@ class WatchlistErrorView extends StatelessWidget {
   }
 }
 
-class WatchlistEmptyState extends StatelessWidget {
+class WatchlistEmptyState extends ConsumerWidget {
   final String title;
   final String message;
   final IconData icon;
@@ -62,8 +65,12 @@ class WatchlistEmptyState extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    // Only offer the shortcut when the Browse tab is enabled in UI settings.
+    final canBrowse = ref.watch(
+      uiSettingsProvider.select((ui) => ui.showBrowseNav),
+    );
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -90,6 +97,14 @@ class WatchlistEmptyState extends StatelessWidget {
               color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
+          if (canBrowse) ...[
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: () => context.go('/browse'),
+              icon: const Icon(Iconsax.search_normal),
+              label: const LocalizedText('Discover Anime'),
+            ),
+          ],
         ],
       ),
     );
