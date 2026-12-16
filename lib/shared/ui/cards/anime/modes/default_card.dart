@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ani_dash/shared/ui/press_scale.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:ani_dash/core/models/universal/universal_media.dart';
 import 'package:ani_dash/shared/ui/cards/anime/anime_card_components.dart';
@@ -20,12 +21,20 @@ class DefaultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderRadius = BorderRadius.circular(16.0);
-
-    return Material(
-      color: Colors.black,
+    final borderRadius = BorderRadius.circular(24.0);
+    final shape = RoundedSuperellipseBorder(
       borderRadius: borderRadius,
-      elevation: isHovered ? 4 : 0,
+      side: BorderSide(
+        color: Colors.white.withValues(alpha: 0.12),
+        width: 0.75,
+      ),
+    );
+
+    final card = Material(
+      color: Colors.black,
+      shape: shape,
+      elevation: isHovered ? 6 : 3,
+      shadowColor: Colors.black.withValues(alpha: 0.25),
       animationDuration: const Duration(milliseconds: 300),
       type: MaterialType.card,
       clipBehavior: Clip.antiAlias,
@@ -86,6 +95,8 @@ class DefaultCard extends StatelessWidget {
         ],
       ),
     );
+
+    return PressScale(child: card);
   }
 
   Widget _buildScoreBadge(BuildContext context, dynamic score) {

@@ -841,13 +841,21 @@ class _BottomNav extends StatelessWidget {
                       borderRadius: BorderRadius.circular(100),
                     ),
                     alignment: Alignment.center,
-                    child: Icon(
-                      item.icon,
-                      size: compact ? 21 : 24,
-                      color:
-                          isSelected
-                              ? colorScheme.primary
-                              : colorScheme.onSurface,
+                    child: AnimatedScale(
+                      scale: isSelected ? 1.12 : 1.0,
+                      duration:
+                          MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 300),
+                      curve: Curves.easeOutBack,
+                      child: Icon(
+                        item.icon,
+                        size: compact ? 21 : 24,
+                        color:
+                            isSelected
+                                ? colorScheme.primary
+                                : colorScheme.onSurface,
+                      ),
                     ),
                   ),
                 ),

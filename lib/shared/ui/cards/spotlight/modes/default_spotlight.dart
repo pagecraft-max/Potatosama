@@ -34,6 +34,7 @@ class _DefaultSpotlightState extends State<DefaultSpotlight> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final borderRadius = BorderRadius.circular(20.0);
+    final shape = RoundedSuperellipseBorder(borderRadius: borderRadius);
 
     final imageUrl = widget.anime!.highResSpotlightImage;
 
@@ -52,9 +53,9 @@ class _DefaultSpotlightState extends State<DefaultSpotlight> {
                 1,
                 1,
               ),
-          decoration: BoxDecoration(
-            borderRadius: borderRadius,
-            boxShadow: [
+          decoration: ShapeDecoration(
+            shape: shape,
+            shadows: [
               BoxShadow(
                 color: colorScheme.shadow.withValues(
                   alpha: _isHovered ? 0.25 : 0.15,
@@ -64,8 +65,8 @@ class _DefaultSpotlightState extends State<DefaultSpotlight> {
               ),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: borderRadius,
+          child: ClipPath(
+            clipper: ShapeBorderClipper(shape: shape),
             clipBehavior: Clip.antiAliasWithSaveLayer,
             child: Stack(
               fit: StackFit.expand,
