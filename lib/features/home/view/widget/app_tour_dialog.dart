@@ -7,7 +7,6 @@ import 'package:ani_dash/shared/localization/localized_text.dart';
 class _TourColors {
   static const cream = Color(0xFFFFF8F1);
   static const softCream = Color(0xFFFFF0E9);
-  static const rose = Color(0xFFD99AA5);
   static const roseLight = Color(0xFFF3D8D9);
   static const burgundy = Color(0xFF713E50);
   static const mutedText = Color(0xFF96747B);

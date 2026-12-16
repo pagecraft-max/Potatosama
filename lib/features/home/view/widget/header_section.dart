@@ -478,14 +478,12 @@ class _ActionButton extends StatelessWidget {
 class _HeaderBaseCard extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
-  final Color? color;
   final Gradient? gradient;
 
   const _HeaderBaseCard({
     required this.child,
     this.onTap,
     this.gradient,
-    this.color,
   });
 
   @override
@@ -514,10 +512,9 @@ class _HeaderBaseCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: radius,
         child: Material(
-          color: color ??
-              (isDark
-                  ? _RomcomColors.darkSurface
-                  : _RomcomColors.cream),
+          color: isDark
+              ? _RomcomColors.darkSurface
+              : _RomcomColors.cream,
           child: InkWell(
             onTap: onTap,
             child: Ink(

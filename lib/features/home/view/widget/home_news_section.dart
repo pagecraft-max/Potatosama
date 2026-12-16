@@ -7,10 +7,8 @@ import 'package:ani_dash/features/news/view_model/news_provider.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
 
 class _RomcomNewsColors {
-  static const cream = Color(0xFFFFF8F1);
   static const roseLight = Color(0xFFF3D8D9);
   static const burgundy = Color(0xFF713E50);
-  static const mutedText = Color(0xFF96747B);
   static const border = Color(0xFFEBD5D1);
 
   static const darkSurface = Color(0xFF33232F);
@@ -30,10 +28,6 @@ class HomeNewsSection extends ConsumerWidget {
     final headingColor = isDark
         ? _RomcomNewsColors.darkText
         : _RomcomNewsColors.burgundy;
-
-    final mutedColor = isDark
-        ? _RomcomNewsColors.darkRose
-        : _RomcomNewsColors.mutedText;
 
     return newsAsync.when(
       skipLoadingOnReload: true,
