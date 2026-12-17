@@ -445,7 +445,10 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
           const SizedBox(height: 8),
 
           // 3. Badges: [ MOVIE / Format ] • Dub English | Sub
-          Row(
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -492,7 +495,10 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
           const SizedBox(height: 14),
 
           // 4. Interactive Action Row: Like, Dislike, Download, More Options
-          Row(
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               // Like Button
               InkWell(
@@ -537,8 +543,6 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-
               // Dislike Button
               InkWell(
                 onTap: _toggleDislike,
@@ -585,8 +589,6 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                 ),
               ),
 
-              const Spacer(),
-
               // Download Button
               IconButton.filledTonal(
                 onPressed: () {
@@ -612,8 +614,6 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                   foregroundColor: colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(width: 6),
-
               // More Options (Episode Settings & Server Switcher)
               IconButton.filledTonal(
                 onPressed: widget.onMoreOptionsPressed,
