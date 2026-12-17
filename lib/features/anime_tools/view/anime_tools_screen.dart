@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 
 /// AniList-powered discovery and trace.moe screenshot recognition.
 class AnimeToolsScreen extends StatefulWidget {
@@ -81,19 +82,41 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
     }
   }
 
-  Future<void> _traceScreenshot() async {
-    final picked = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      withData: true,
-    );
-    if (picked == null || picked.files.isEmpty) return;
-    final file = picked.files.single;
-    final bytes = file.bytes;
-    if (bytes == null) {
-      setState(() => _error = 'Could not read the selected image.');
-      return;
+  Future<void> _openAniList(String? url) async {
+    if (url == null || url.isEmpty) return;
+    try {
+      final opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open AniList link.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open AniList link.')),
+        );
+      }
     }
-    setState(() {
+  }
+
+  Future<void> _traceScreenshot() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+        withData: true,
+      );
+      if (!mounted || picked == null || picked.files.isEmpty) return;
+      final file = picked.files.single;
+      final bytes = file.bytes;
+      if (bytes == null) {
+        setState(() => _error = 'Could not read the selected image.');
+        return;
+      }
+      setState(() {
       _tracing = true;
       _error = null;
       _matches = [];
@@ -124,6 +147,9 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
       if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _tracing = false);
+    }
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Image selection failed: $e');
     }
   }
 
@@ -181,6 +207,12 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
               ),
             ],
           ),
+          if (_searching) const LinearProgressIndicator(),
+          if (_anime.isEmpty && !_searching && _searchController.text.trim().isNotEmpty && _error == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 18),
+              child: Text('No anime found. Try another title.'),
+            ),
           if (_anime.isNotEmpty) ...[
             const SizedBox(height: 12),
             ..._anime.map((item) {
@@ -208,11 +240,7 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
                   onTap: () {
                     final url = item['siteUrl'] as String?;
                     if (url != null) {
-                      // Opening the canonical AniList entry keeps the result useful
-                      // without assuming the app's provider IDs match AniList IDs.
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('AniList ID: ${item['id']}')),
-                      );
+                      _openAniList(url);
                     }
                   },
                 ),
