@@ -31,6 +31,9 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
           description(asHtml: false)
           episodes
           averageScore
+          bannerImage
+          format
+          status
           seasonYear
           genres
           siteUrl
@@ -168,6 +171,26 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
     return 'Unknown anime';
   }
 
+  Widget _infoChip(IconData icon, String label) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13),
+            const SizedBox(width: 4),
+            Text(label, style: Theme.of(context).textTheme.labelSmall),
+          ],
+        ),
+      ),
+    );
+  }
+
   String _time(dynamic seconds) {
     final value = (seconds is num ? seconds : 0).floor();
     final minutes = value ~/ 60;
@@ -227,37 +250,101 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
             const SizedBox(height: 12),
             ..._anime.map((item) {
               final cover = (item['coverImage'] as Map?)?['large'] as String?;
+              final banner = item['bannerImage'] as String?;
               final score = item['averageScore'];
               final year = item['seasonYear'];
+              final format = item['format']?.toString().replaceAll('_', ' ');
+              final status = item['status']?.toString().replaceAll('_', ' ');
               return Card(
                 clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(10),
-                  leading: cover == null
-                      ? const SizedBox(width: 56, child: Icon(Icons.movie))
-                      : ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.network(
-                            cover,
-                            width: 56,
-                            height: 78,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) =>
-                                const Icon(Icons.broken_image),
-                          ),
-                        ),
-                  title: Text(_title(item),
-                      maxLines: 2, overflow: TextOverflow.ellipsis),
-                  subtitle: Text([
-                    if (year != null) year.toString(),
-                    if (item['episodes'] != null) '${item['episodes']} eps',
-                    if (score != null) 'Score $score/100',
-                  ].join(' • ')),
-                  trailing: const Icon(Icons.open_in_new, size: 18),
+                child: InkWell(
                   onTap: () {
                     final url = item['siteUrl'] as String?;
                     if (url != null) _openAniList(url);
                   },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (banner != null)
+                        SizedBox(
+                          height: 112,
+                          width: double.infinity,
+                          child: Image.network(
+                            banner,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          ),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(9),
+                              child: cover == null
+                                  ? Container(
+                                      width: 76,
+                                      height: 104,
+                                      color: theme.colorScheme.surfaceContainerHighest,
+                                      child: const Icon(Icons.movie),
+                                    )
+                                  : Image.network(
+                                      cover,
+                                      width: 76,
+                                      height: 104,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) => Container(
+                                        width: 76,
+                                        height: 104,
+                                        color: theme.colorScheme.surfaceContainerHighest,
+                                        child: const Icon(Icons.broken_image),
+                                      ),
+                                    ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _title(item),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 7),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: [
+                                      if (score != null)
+                                        _infoChip(Icons.star_rounded, '${(score / 10).toStringAsFixed(1)}/10'),
+                                      if (year != null)
+                                        _infoChip(Icons.calendar_month, year.toString()),
+                                      if (format != null)
+                                        _infoChip(Icons.movie_outlined, format),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 7),
+                                  Text(
+                                    [
+                                      if (item['episodes'] != null) '${item['episodes']} episodes',
+                                      if (status != null) status,
+                                    ].join(' • '),
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.open_in_new, size: 18),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }),
