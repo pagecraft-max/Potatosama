@@ -105,51 +105,58 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
 
   Future<void> _traceScreenshot() async {
     try {
-      final picked = await FilePicker.platform.pickFiles(
+      final picked = await FilePicker.pickFiles(
         type: FileType.image,
         withData: true,
       );
       if (!mounted || picked == null || picked.files.isEmpty) return;
+
       final file = picked.files.single;
       final bytes = file.bytes;
       if (bytes == null) {
         setState(() => _error = 'Could not read the selected image.');
         return;
       }
+
       setState(() {
-      _tracing = true;
-      _error = null;
-      _matches = [];
-    });
-    try {
-      final request = http.MultipartRequest(
-        'POST',
-        Uri.parse('https://api.trace.moe/search?anilistInfo'),
-      )..files.add(
-          http.MultipartFile.fromBytes('image', bytes, filename: file.name),
+        _tracing = true;
+        _error = null;
+        _matches = [];
+      });
+
+      try {
+        final request = http.MultipartRequest(
+          'POST',
+          Uri.parse('https://api.trace.moe/search?anilistInfo'),
+        )..files.add(
+            http.MultipartFile.fromBytes('image', bytes, filename: file.name),
+          );
+        final streamed = await request.send().timeout(
+          const Duration(seconds: 45),
         );
-      final streamed = await request.send().timeout(
-        const Duration(seconds: 45),
-      );
-      final response = await http.Response.fromStream(streamed);
-      if (response.statusCode != 200) {
-        final detail = response.body.length > 180
-            ? response.body.substring(0, 180)
-            : response.body;
-        throw Exception('trace.moe returned HTTP ${response.statusCode}: $detail');
+        final response = await http.Response.fromStream(streamed);
+        if (response.statusCode != 200) {
+          final detail = response.body.length > 180
+              ? response.body.substring(0, 180)
+              : response.body;
+          throw Exception(
+            'trace.moe returned HTTP ${response.statusCode}: $detail',
+          );
+        }
+        final body = jsonDecode(response.body) as Map<String, dynamic>;
+        final results = (body['result'] as List? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .toList();
+        if (mounted) setState(() => _matches = results);
+      } catch (e) {
+        if (mounted) setState(() => _error = e.toString());
+      } finally {
+        if (mounted) setState(() => _tracing = false);
       }
-      final body = jsonDecode(response.body) as Map<String, dynamic>;
-      final results = (body['result'] as List? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .toList();
-      if (mounted) setState(() => _matches = results);
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
-    } finally {
-      if (mounted) setState(() => _tracing = false);
-    }
-    } catch (e) {
-      if (mounted) setState(() => _error = 'Image selection failed: $e');
+      if (mounted) {
+        setState(() => _error = 'Image selection failed: $e');
+      }
     }
   }
 
@@ -208,7 +215,10 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
             ],
           ),
           if (_searching) const LinearProgressIndicator(),
-          if (_anime.isEmpty && !_searching && _searchController.text.trim().isNotEmpty && _error == null)
+          if (_anime.isEmpty &&
+              !_searching &&
+              _searchController.text.trim().isNotEmpty &&
+              _error == null)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 18),
               child: Text('No anime found. Try another title.'),
@@ -227,28 +237,34 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
                       ? const SizedBox(width: 56, child: Icon(Icons.movie))
                       : ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: Image.network(cover, width: 56, height: 78, fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => const Icon(Icons.broken_image)),
+                          child: Image.network(
+                            cover,
+                            width: 56,
+                            height: 78,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) =>
+                                const Icon(Icons.broken_image),
+                          ),
                         ),
-                  title: Text(_title(item), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  title: Text(_title(item),
+                      maxLines: 2, overflow: TextOverflow.ellipsis),
                   subtitle: Text([
                     if (year != null) year.toString(),
                     if (item['episodes'] != null) '${item['episodes']} eps',
-                    if (score != null) 'Score ${score}/100',
+                    if (score != null) 'Score $score/100',
                   ].join(' • ')),
                   trailing: const Icon(Icons.open_in_new, size: 18),
                   onTap: () {
                     final url = item['siteUrl'] as String?;
-                    if (url != null) {
-                      _openAniList(url);
-                    }
+                    if (url != null) _openAniList(url);
                   },
                 ),
               );
             }),
           ],
           const SizedBox(height: 28),
-          Text('Find anime from a screenshot', style: theme.textTheme.titleLarge),
+          Text('Find anime from a screenshot',
+              style: theme.textTheme.titleLarge),
           const SizedBox(height: 6),
           Text(
             'Choose a frame from an episode. trace.moe compares it with indexed anime scenes and returns the likely title, episode and timestamp.',
@@ -283,13 +299,19 @@ class _AnimeToolsScreenState extends State<AnimeToolsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (image != null)
-                      Image.network(image, width: double.infinity, height: 170,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const SizedBox(height: 80)),
+                      Image.network(
+                        image,
+                        width: double.infinity,
+                        height: 170,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const SizedBox(height: 80),
+                      ),
                     ListTile(
                       title: Text(title),
-                      subtitle: Text('Episode $episode • $at'
-                          '${similarity is num ? ' • ${(similarity * 100).toStringAsFixed(1)}% match' : ''}'),
+                      subtitle: Text(
+                        'Episode $episode • $at'
+                        '${similarity is num ? ' • ${(similarity * 100).toStringAsFixed(1)}% match' : ''}',
+                      ),
                     ),
                   ],
                 ),
