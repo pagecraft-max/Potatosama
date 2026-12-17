@@ -790,6 +790,12 @@ class _Header extends StatelessWidget {
                                         style: screenTitleStyle(context),
                                       ),
                                     ),
+                                    IconButton(
+                                      tooltip: 'Anime tools',
+                                      visualDensity: VisualDensity.compact,
+                                      onPressed: () => context.push('/anime-tools'),
+                                      icon: const Icon(Icons.auto_awesome),
+                                    ),
                                     const AskNiaButton(compact: true),
                                   ],
                                 ),
