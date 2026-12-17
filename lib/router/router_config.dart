@@ -20,6 +20,7 @@ import 'package:ani_dash/features/news/view/news_screen.dart';
 import 'package:ani_dash/features/notifications/view/notification_inbox_screen.dart';
 import 'package:ani_dash/features/onboarding/view/onboarding_screen.dart';
 import 'package:ani_dash/features/extensions/view/extensions_screen.dart';
+import 'package:ani_dash/features/anime_tools/view/anime_tools_screen.dart';
 
 // Settings Features
 import 'package:ani_dash/features/settings/view/screens/about_screen.dart';
@@ -315,6 +316,10 @@ final routerConfig = GoRouter(
       path: '/c/:id',
       contentBuilder:
           (_, state) => AiChatScreen(sharedChatId: state.pathParameters['id']),
+    ),
+    DesktopAdaptiveRoute(
+      path: '/anime-tools',
+      contentBuilder: (_, _) => const AnimeToolsScreen(),
     ),
     AnimatedGoRoute(
       path: '/onboarding',
