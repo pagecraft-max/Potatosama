@@ -215,9 +215,10 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
     String message,
     ColorScheme theme,
   ) {
-    if (!isInstalled || type != ItemType.anime) {
+    if (!isInstalled || (type != ItemType.anime && type != ItemType.manga)) {
       return Center(child: LocalizedText(message));
     }
+    final mediaLabel = type == ItemType.manga ? 'manga' : 'anime';
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -231,8 +232,8 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 6),
-            const LocalizedText(
-              'Restore AniDash\'s verified anime sources whenever you need them.',
+            LocalizedText(
+              'Restore AniSama\'s default $mediaLabel sources whenever you need them.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
