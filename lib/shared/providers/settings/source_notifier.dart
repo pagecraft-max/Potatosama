@@ -392,7 +392,9 @@ class SourceNotifier extends _$SourceNotifier {
       final repos =
           <String>{
             if (isAniyomi)
-              'https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json',
+              'https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json'
+            else
+              'https://raw.githubusercontent.com/Swakshan/mangayomi-swak-extensions/refs/heads/main/index.json',
             ...?sharedPrefs
                 .getStringList('saved_manga_repos')
                 ?.where(
