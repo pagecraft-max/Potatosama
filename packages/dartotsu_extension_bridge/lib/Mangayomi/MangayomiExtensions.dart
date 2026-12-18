@@ -161,9 +161,19 @@ class MangayomiExtensions extends Extension {
   Future<List<Source>> fetchAvailableAnimeExtensions(List<String>? repos) =>
       _fetchAvailable(ItemType.anime, repos);
 
+  // Keep a working all-ages manga catalogue available even on first
+  // launch, when the persisted Mangayomi repository list may still be empty.
+  static const String _defaultMangaRepository =
+      'https://raw.githubusercontent.com/Swakshan/mangayomi-swak-extensions/refs/heads/main/index.json';
+
   @override
-  Future<List<Source>> fetchAvailableMangaExtensions(List<String>? repos) =>
-      _fetchAvailable(ItemType.manga, repos);
+  Future<List<Source>> fetchAvailableMangaExtensions(List<String>? repos) {
+    final effectiveRepos = <String>{
+      _defaultMangaRepository,
+      ...?repos,
+    }.where((url) => url.trim().isNotEmpty).toList();
+    return _fetchAvailable(ItemType.manga, effectiveRepos);
+  }
 
   @override
   Future<List<Source>> fetchAvailableNovelExtensions(List<String>? repos) =>
