@@ -235,7 +235,7 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
               if (diagnostic != null) ...[
                 const SizedBox(height: 12),
                 SelectableText(
-                  diagnostic!,
+                  diagnostic,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
