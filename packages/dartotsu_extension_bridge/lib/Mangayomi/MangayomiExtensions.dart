@@ -120,7 +120,7 @@ class MangayomiExtensions extends Extension {
               )
               .toSet();
       final available = getAvailableRx(ItemType.manga).value;
-      const targetNames = ['mangasee', 'mangakakalot', 'mangabat', 'asurascans'];
+      const targetNames = ['mangafire', 'mangapark', 'mangapill', 'weebcentral'];
 
       for (final target in targetNames) {
         if (!installedNames.any(
