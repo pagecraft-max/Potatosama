@@ -16,6 +16,7 @@ class MangayomiExtensionManager extends GetxController {
   final installedNovelExtensions = Rx<List<MSource>>([]);
   final availableNovelExtensions = Rx<List<MSource>>([]);
   final http = MClient.init(reqcopyWith: {'useDartHttpClient': true});
+  String? lastMangaFetchDiagnostic;
 
   @override
   void onInit() {
@@ -52,8 +53,15 @@ class MangayomiExtensionManager extends GetxController {
     List<String>? repos,
   ) async {
     var sources = <MSource>[];
+    final failures = <String>[];
+    var rejectedRows = 0;
 
-    if (repos == null || repos.isEmpty) return sources;
+    if (repos == null || repos.isEmpty) {
+      if (itemType == ItemType.manga) {
+        lastMangaFetchDiagnostic = 'No manga repositories are configured.';
+      }
+      return sources;
+    }
 
     final seen = <String>{};
     for (final repo in repos) {
@@ -64,11 +72,14 @@ class MangayomiExtensionManager extends GetxController {
             .get(Uri.parse(repo.trim()))
             .timeout(const Duration(seconds: 15));
         if (response.statusCode != 200) {
-          debugPrint('Failed to fetch $repo: HTTP ${response.statusCode}');
+          final failure = '$repo returned HTTP ${response.statusCode}';
+          failures.add(failure);
+          debugPrint('Failed to fetch $failure');
           continue;
         }
         final decoded = jsonDecode(response.body);
         if (decoded is! List) {
+          failures.add('$repo returned JSON that is not an array');
           debugPrint('Ignoring non-array source JSON from $repo');
           continue;
         }
@@ -76,7 +87,7 @@ class MangayomiExtensionManager extends GetxController {
           if (raw is! Map) continue;
           try {
             final e = Map<String, dynamic>.from(raw);
-            if (e['id'] == null) continue;
+            if (e['id'] == null) { rejectedRows++; continue; }
             late MSource source;
             if (e['id'] is String &&
                 e['name'] != null &&
@@ -117,17 +128,28 @@ class MangayomiExtensionManager extends GetxController {
                     ..sourceId = e['id'].toString()
                     ..repo = repo;
             }
-            if (source.itemType != itemType) continue;
+            if (source.itemType != itemType) { rejectedRows++; continue; }
             final uniqueKey = '$repo:${source.sourceId}';
             if (seen.add(uniqueKey)) sources.add(source);
           } catch (error) {
+            rejectedRows++;
+            failures.add('$repo contains an invalid entry: $error');
             debugPrint('Skipping malformed source in $repo: $error');
           }
         }
       } catch (error) {
+        failures.add('$repo: $error');
         debugPrint('Repository unavailable: $repo ($error)');
       }
     }
+    if (itemType == ItemType.manga) {
+      lastMangaFetchDiagnostic = sources.isNotEmpty
+          ? 'Loaded ${sources.length} manga source(s).'
+          : failures.isNotEmpty
+              ? failures.join('\n')
+              : 'The repositories responded, but no entries matched Manga (itemType 0). Rejected entries: $rejectedRows.';
+    }
+
     switch (itemType) {
       case ItemType.anime:
         availableAnimeExtensions.value = sources;
