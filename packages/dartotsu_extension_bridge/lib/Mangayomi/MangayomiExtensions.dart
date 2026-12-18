@@ -10,6 +10,8 @@ class MangayomiExtensions extends Extension {
   }
 
   final _manager = Get.put(MangayomiExtensionManager());
+
+  String? get mangaFetchDiagnostic => _manager.lastMangaFetchDiagnostic;
   Future<int>? _restoreDefaultsFuture;
 
   @override
