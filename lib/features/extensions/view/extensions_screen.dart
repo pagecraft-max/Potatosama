@@ -215,6 +215,42 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
     String message,
     ColorScheme theme,
   ) {
+    if (!isInstalled && type == ItemType.manga) {
+      final diagnostic =
+          (ExtensionType.mangayomi.getManager() as MangayomiExtensions)
+              .mangaFetchDiagnostic;
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.menu_book_outlined, size: 44),
+              const SizedBox(height: 12),
+              LocalizedText(
+                message,
+                style: Theme.of(context).textTheme.titleMedium,
+                textAlign: TextAlign.center,
+              ),
+              if (diagnostic != null) ...[
+                const SizedBox(height: 12),
+                SelectableText(
+                  diagnostic!,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _refreshRepositories,
+                icon: const Icon(Icons.refresh),
+                label: const LocalizedText('Retry catalogue'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     if (!isInstalled || (type != ItemType.anime && type != ItemType.manga)) {
       return Center(child: LocalizedText(message));
     }
