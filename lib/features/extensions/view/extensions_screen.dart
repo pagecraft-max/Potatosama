@@ -265,9 +265,13 @@ class _ExtensionScreenState extends ExtensionManagerScreen<ExtensionScreen> {
       extensionManager.setCurrentManager(ExtensionType.mangayomi);
       final defaults = ExtensionType.mangayomi.getManager();
       manager = defaults;
-      await defaults.fetchAvailableAnimeExtensions(
-        _getSavedAnimeRepos(defaults),
-      );
+      await Future.wait([
+        defaults.fetchAvailableAnimeExtensions(_getSavedAnimeRepos(defaults)),
+        defaults.fetchAvailableMangaExtensions([
+          'https://raw.githubusercontent.com/Swakshan/mangayomi-swak-extensions/refs/heads/main/index.json',
+          ..._getSavedMangaRepos(defaults),
+        ]),
+      ]);
       final mangayomi = defaults as MangayomiExtensions;
       final restoredAnime = await mangayomi.restoreDefaultAnimeSources();
       final restoredManga = await mangayomi.restoreDefaultMangaSources();
