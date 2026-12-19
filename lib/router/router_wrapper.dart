@@ -370,7 +370,8 @@ class _AppRouterScreenState extends ConsumerState<AppRouterScreen>
         case 1:
           return uiSettings.showBrowseNav as bool;
         case 2:
-          return uiSettings.showMangaNav as bool;
+          // Manga is a core destination, so keep it available in the main nav.
+          return true;
         case 3:
           return uiSettings.showDownloadsNav as bool;
         case 4:
