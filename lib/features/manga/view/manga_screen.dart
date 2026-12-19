@@ -111,12 +111,24 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
   }
 
   Future<void> _loadMangaContent() async {
-    final source = _getActiveMangaSource();
-    if (source == null) {
+    final sourceState = ref.read(sourceProvider);
+    final preferredSource = _getActiveMangaSource();
+    final candidates = <Source>[
+      if (preferredSource != null) preferredSource,
+      ...sourceState.installedMangaExtensions,
+      ...sourceState.installedAdultMangaExtensions,
+    ];
+    final seen = <String>{};
+    final sources = candidates.where((source) {
+      final key = source.id ?? source.name ?? '';
+      return key.isNotEmpty && seen.add(key);
+    }).toList();
+
+    if (sources.isEmpty) {
       if (mounted) {
         setState(() {
           _error =
-              'No Manga extension installed yet.\nPlease install MangaDex or add an extension repository in settings.';
+              'No Manga extension installed yet.\\nPlease install a Manga extension in settings.';
           _isLoading = false;
         });
       }
@@ -128,87 +140,96 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
       _error = null;
     });
 
-    try {
-      Pages? latestPages;
-      Pages? popularPages;
-      String? latestError;
-      String? popularError;
+    final sourceErrors = <String>[];
+    for (final source in sources) {
+      try {
+        Pages? latestPages;
+        Pages? popularPages;
+        String? latestError;
+        String? popularError;
 
-      // Some extensions intermittently fail their first request (or do not
-      // implement one catalogue endpoint). Retry each endpoint once and keep
-      // its real error so a broken source is not presented as an empty
-      // catalogue.
-      Future<void> loadLatest() async {
-        for (var attempt = 1; attempt <= 2; attempt++) {
-          try {
-            latestPages = await source.methods
-                .getLatestUpdates(1)
-                .timeout(const Duration(seconds: 20));
-            latestError = null;
-            return;
-          } catch (error) {
-            latestError = error.toString();
-            if (attempt == 1) {
-              await Future<void>.delayed(const Duration(milliseconds: 500));
+        Future<void> loadLatest() async {
+          for (var attempt = 1; attempt <= 2; attempt++) {
+            try {
+              latestPages = await source.methods
+                  .getLatestUpdates(1)
+                  .timeout(const Duration(seconds: 20));
+              latestError = null;
+              return;
+            } catch (error) {
+              latestError = error.toString();
+              if (attempt == 1) {
+                await Future<void>.delayed(const Duration(milliseconds: 500));
+              }
             }
           }
         }
-      }
 
-      Future<void> loadPopular() async {
-        for (var attempt = 1; attempt <= 2; attempt++) {
-          try {
-            popularPages = await source.methods
-                .getPopular(1)
-                .timeout(const Duration(seconds: 20));
-            popularError = null;
-            return;
-          } catch (error) {
-            popularError = error.toString();
-            if (attempt == 1) {
-              await Future<void>.delayed(const Duration(milliseconds: 500));
+        Future<void> loadPopular() async {
+          for (var attempt = 1; attempt <= 2; attempt++) {
+            try {
+              popularPages = await source.methods
+                  .getPopular(1)
+                  .timeout(const Duration(seconds: 20));
+              popularError = null;
+              return;
+            } catch (error) {
+              popularError = error.toString();
+              if (attempt == 1) {
+                await Future<void>.delayed(const Duration(milliseconds: 500));
+              }
             }
           }
         }
-      }
 
-      await Future.wait([loadLatest(), loadPopular()]);
+        await Future.wait([loadLatest(), loadPopular()]);
+        final latest = latestPages?.list ?? <DMedia>[];
+        final popular = popularPages?.list ?? <DMedia>[];
 
-      final latest = latestPages?.list ?? <DMedia>[];
-      final popular = popularPages?.list ?? <DMedia>[];
+        // Keep the first source that actually returns catalogue entries.
+        // Manga detail, chapter and reader requests must use that same source.
+        if (latest.isEmpty && popular.isEmpty) {
+          final failures = <String>[
+            if (latestError != null) 'Latest: $latestError',
+            if (popularError != null) 'Popular: $popularError',
+          ];
+          sourceErrors.add(
+            '${source.name ?? "Unknown source"}: ${failures.isEmpty ? "returned an empty catalogue" : failures.join("; ")}',
+          );
+          continue;
+        }
 
-      // Fallbacks if one is empty
-      final finalLatest = latest.isNotEmpty ? latest : popular;
-      final finalPopular = popular.isNotEmpty ? popular : latest;
+        if (preferredSource?.id != source.id) {
+          ref.read(sourceProvider.notifier).setActiveSource(source);
+        }
 
-      final spotlightCandidates =
-          finalPopular.isNotEmpty ? finalPopular : finalLatest;
-      final spotlight = spotlightCandidates.take(6).toList();
+        final finalLatest = latest.isNotEmpty ? latest : popular;
+        final finalPopular = popular.isNotEmpty ? popular : latest;
+        final spotlightCandidates =
+            finalPopular.isNotEmpty ? finalPopular : finalLatest;
 
-      if (mounted) {
+        if (!mounted) return;
         setState(() {
           _latestList = finalLatest;
           _popularList = finalPopular;
-          _spotlightList = spotlight;
+          _spotlightList = spotlightCandidates.take(6).toList();
           _isLoading = false;
-          if (_latestList.isEmpty && _popularList.isEmpty) {
-            final failures = <String>[
-              if (latestError != null) 'Latest updates: $latestError',
-              if (popularError != null) 'Popular: $popularError',
-            ];
-            _error = failures.isEmpty
-                ? 'No manga found from ${source.name ?? "this extension"}. The source responded successfully but returned an empty catalogue.'
-                : 'Could not load manga from ${source.name ?? "this extension"}.\n${failures.join("\n")}';
-          }
+          _error = null;
         });
+        return;
+      } catch (error) {
+        sourceErrors.add('${source.name ?? "Unknown source"}: $error');
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = 'Failed to load manga: $e';
-          _isLoading = false;
-        });
-      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _latestList = [];
+        _popularList = [];
+        _spotlightList = [];
+        _isLoading = false;
+        _error = 'Could not load manga from any installed extension.\\n${sourceErrors.join("\\n")}';
+      });
     }
   }
 
