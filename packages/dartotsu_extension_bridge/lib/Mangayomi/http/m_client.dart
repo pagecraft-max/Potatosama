@@ -16,8 +16,15 @@ class MClient {
     MSource? source,
     Map<String, dynamic>? reqcopyWith,
   }) {
+    // Manga/novel extensions sometimes target hosts with incomplete certificate
+    // chains. Keep this exception scoped to extension HTTP traffic; the rest of
+    // the app continues to use the platform's normal certificate validation.
+    // WARNING: this weakens HTTPS protection for extension requests.
+    final httpClient = HttpClient()
+      ..badCertificateCallback = (cert, host, port) => true;
+
     return InterceptedClient.build(
-      client: IOClient(HttpClient()),
+      client: IOClient(httpClient),
       interceptors: [MCookieManager(reqcopyWith), LoggerInterceptor()],
     );
   }
