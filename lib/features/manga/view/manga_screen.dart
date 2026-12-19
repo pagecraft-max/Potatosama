@@ -128,7 +128,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
       if (mounted) {
         setState(() {
           _error =
-              'No Manga extension installed yet.\\nPlease install a Manga extension in settings.';
+              'No Manga extension installed yet.\nPlease install a Manga extension in settings.';
           _isLoading = false;
         });
       }
@@ -228,7 +228,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
         _popularList = [];
         _spotlightList = [];
         _isLoading = false;
-        _error = 'Could not load manga from any installed extension.\\n${sourceErrors.join("\\n")}';
+        _error = 'Could not load manga from any installed extension.\n${sourceErrors.join("\n")}';
       });
     }
   }
