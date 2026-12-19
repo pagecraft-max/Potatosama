@@ -131,23 +131,48 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
     try {
       Pages? latestPages;
       Pages? popularPages;
+      String? latestError;
+      String? popularError;
 
-      await Future.wait([
-        source.methods
-            .getLatestUpdates(1)
-            .timeout(const Duration(seconds: 15))
-            .then((res) {
-              latestPages = res;
-            })
-            .catchError((_) {}),
-        source.methods
-            .getPopular(1)
-            .timeout(const Duration(seconds: 15))
-            .then((res) {
-              popularPages = res;
-            })
-            .catchError((_) {}),
-      ]);
+      // Some extensions intermittently fail their first request (or do not
+      // implement one catalogue endpoint). Retry each endpoint once and keep
+      // its real error so a broken source is not presented as an empty
+      // catalogue.
+      Future<void> loadLatest() async {
+        for (var attempt = 1; attempt <= 2; attempt++) {
+          try {
+            latestPages = await source.methods
+                .getLatestUpdates(1)
+                .timeout(const Duration(seconds: 20));
+            latestError = null;
+            return;
+          } catch (error) {
+            latestError = error.toString();
+            if (attempt == 1) {
+              await Future<void>.delayed(const Duration(milliseconds: 500));
+            }
+          }
+        }
+      }
+
+      Future<void> loadPopular() async {
+        for (var attempt = 1; attempt <= 2; attempt++) {
+          try {
+            popularPages = await source.methods
+                .getPopular(1)
+                .timeout(const Duration(seconds: 20));
+            popularError = null;
+            return;
+          } catch (error) {
+            popularError = error.toString();
+            if (attempt == 1) {
+              await Future<void>.delayed(const Duration(milliseconds: 500));
+            }
+          }
+        }
+      }
+
+      await Future.wait([loadLatest(), loadPopular()]);
 
       final latest = latestPages?.list ?? <DMedia>[];
       final popular = popularPages?.list ?? <DMedia>[];
@@ -167,7 +192,13 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
           _spotlightList = spotlight;
           _isLoading = false;
           if (_latestList.isEmpty && _popularList.isEmpty) {
-            _error = 'No manga found from ${source.name ?? "this extension"}.';
+            final failures = <String>[
+              if (latestError != null) 'Latest updates: $latestError',
+              if (popularError != null) 'Popular: $popularError',
+            ];
+            _error = failures.isEmpty
+                ? 'No manga found from ${source.name ?? "this extension"}. The source responded successfully but returned an empty catalogue.'
+                : 'Could not load manga from ${source.name ?? "this extension"}.\n${failures.join("\n")}';
           }
         });
       }
