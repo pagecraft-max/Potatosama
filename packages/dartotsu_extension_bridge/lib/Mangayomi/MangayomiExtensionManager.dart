@@ -89,7 +89,13 @@ class MangayomiExtensionManager extends GetxController {
             final e = Map<String, dynamic>.from(raw);
             if (e['id'] == null) { rejectedRows++; continue; }
             late MSource source;
-            if (e['id'] is String &&
+            // LNReader novel indexes omit itemType and use the site/url
+            // schema. Mangayomi manga indexes can also use string IDs and
+            // overlapping fields, but explicitly declare itemType: 0.
+            // Respect that declaration instead of misclassifying every such
+            // manga source as a novel and filtering it out below.
+            if (e['itemType'] == null &&
+                e['id'] is String &&
                 e['name'] != null &&
                 e['site'] != null &&
                 e['lang'] != null &&
