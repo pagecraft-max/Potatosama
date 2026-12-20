@@ -537,6 +537,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                     child:
                         user?.avatarUrl != null && user!.avatarUrl!.isNotEmpty
                             ? CachedNetworkImage(
+                              cacheManager: MangaImageCacheManager.instance,
                               imageUrl: user.avatarUrl!,
                               width: 44,
                               height: 44,
@@ -784,6 +785,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                       // Backdrop Cover
                       if (item.cover != null && item.cover!.isNotEmpty)
                         CachedNetworkImage(
+                              cacheManager: MangaImageCacheManager.instance,
                           imageUrl: item.cover!,
                           fit: BoxFit.cover,
                           errorWidget:
@@ -830,6 +832,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                                     width: 65,
                                     height: 90,
                                     child: CachedNetworkImage(
+                              cacheManager: MangaImageCacheManager.instance,
                                       imageUrl: item.cover ?? '',
                                       fit: BoxFit.cover,
                                       errorWidget:
@@ -1076,6 +1079,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                                 if (entry.mangaCover != null &&
                                     entry.mangaCover!.isNotEmpty)
                                   CachedNetworkImage(
+                              cacheManager: MangaImageCacheManager.instance,
                                     imageUrl: entry.mangaCover!,
                                     fit: BoxFit.cover,
                                     errorWidget:
@@ -1510,6 +1514,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                                 fit: StackFit.expand,
                                 children: [
                                   CachedNetworkImage(
+                              cacheManager: MangaImageCacheManager.instance,
                                     imageUrl: item.cover ?? '',
                                     fit: BoxFit.cover,
                                     placeholder:
@@ -1671,6 +1676,7 @@ class _MangaScreenState extends ConsumerState<MangaScreen> {
                           fit: StackFit.expand,
                           children: [
                             CachedNetworkImage(
+                              cacheManager: MangaImageCacheManager.instance,
                               imageUrl: item.cover ?? '',
                               fit: BoxFit.cover,
                               errorWidget:
