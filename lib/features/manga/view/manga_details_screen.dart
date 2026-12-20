@@ -239,6 +239,7 @@ class _MangaDetailsScreenState extends ConsumerState<MangaDetailsScreen> {
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(12),
                                     child: CachedNetworkImage(
+                              cacheManager: MangaImageCacheManager.instance,
                                       imageUrl: manga.cover ?? '',
                                       width: 110,
                                       height: 160,
