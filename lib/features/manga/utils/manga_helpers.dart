@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:http/io_client.dart';
 import 'package:dartotsu_extension_bridge/dartotsu_extension_bridge.dart';
 import 'package:flutter/material.dart';
 import 'package:ani_dash/shared/localization/localized_text.dart';
@@ -80,6 +84,25 @@ Widget build18PlusBadge({
         fontSize: fontSize,
         fontWeight: FontWeight.w900,
         letterSpacing: 0.5,
+      ),
+    ),
+  );
+}
+
+
+/// Dedicated image client for Manga extension cover art.
+/// Some extension image hosts serve incomplete certificate chains; keep this
+/// compatibility exception isolated from the rest of the app's networking.
+class MangaImageCacheManager {
+  MangaImageCacheManager._();
+
+  static final CacheManager instance = CacheManager(
+    Config(
+      'manga-cover-cache-v1',
+      fileService: HttpFileService(
+        httpClient: IOClient(
+          HttpClient()..badCertificateCallback = (cert, host, port) => true,
+        ),
       ),
     ),
   );
