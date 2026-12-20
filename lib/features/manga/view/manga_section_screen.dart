@@ -167,6 +167,7 @@ class _MangaSectionScreenState extends State<MangaSectionScreen> {
                                     fit: StackFit.expand,
                                     children: [
                                       CachedNetworkImage(
+                              cacheManager: MangaImageCacheManager.instance,
                                         imageUrl: item.cover ?? '',
                                         width: double.infinity,
                                         fit: BoxFit.cover,
